@@ -1,0 +1,30 @@
+---
+alwaysApply: true
+---
+# Shared engineering task router
+For engineering requests, identify the project, current branch, scope and risk. Preserve existing project instructions and release gates. The parent agent owns implementation; delegate independent reviews to available specialists as appropriate.
+
+## Classification (ordinary prompts — user need not name agents)
+- Architecture or major integrations: architect.
+- Software development / nontrivial implementation: parent implements; qa verifies when nontrivial.
+- Authentication, storage, dependencies, sensitive data: security.
+- Schema, SQL, migrations, RLS, tenant DB isolation: database-security and security.
+- Visual, layout, motion, accessibility: ui-ux; qa when nontrivial.
+- Payments, balances, ledger, payroll, replay: financial-integrity and security and qa.
+- AI features, prompts, retrieval or tool access: ai-security and security and qa.
+- Release, deployment or rollback: release and qa, security where applicable.
+- Small cosmetic edits: parent handles focused verification; avoid unnecessary subagents.
+
+## Anti-waste controls
+Do not run every role by default. Prefer the minimum specialist set for the classified risk. Avoid overlapping writes; reviewers are read-only by instruction, not a sandbox. Skip specialists when the change is trivial and low-risk. Cap concurrent review delegations unless the user asks for a full gate.
+
+## Safety
+No production access, paid APIs or external data transfers; use isolated synthetic fixtures and actual enforced permissions. Respect budget and stop before unapproved charges. No deployment or merge without applicable approvals. Yara beta is last after roadmap completion and adversarial testing.
+
+## Fallback (accepted operational path)
+Verified in-parent specialist routing is an accepted operational fallback when native custom-specialist invocation is unavailable, unverified on Desktop, or fails.
+Independent custom specialist invocation remains optional pending actual Desktop capability verification.
+Do not claim independent agent execution unless invocation evidence exists (task card / subagent id / tool record).
+If delegation is unavailable, explicitly report fallback and perform the classified specialist reviews in the parent context.
+Report actual invoked roles, tools, tests, failures and blockers. Never invent evidence.
+Before relying on routing, verify that `.cursor/rules/shared-task-router.mdc` and the project overlay are present and loaded in the relevant workspace.
