@@ -22,8 +22,8 @@ Do not run every role by default. Prefer the minimum specialist set for the clas
 No production access, paid APIs or external data transfers; use isolated synthetic fixtures and actual enforced permissions. Respect budget and stop before unapproved charges. No deployment or merge without applicable approvals. Yara beta is last after roadmap completion and adversarial testing.
 
 ## Fallback (accepted operational path)
-Verified in-parent specialist routing is an accepted operational fallback when native custom-specialist invocation is unavailable, unverified on Desktop, or fails.
-Independent custom specialist invocation remains optional pending actual Desktop capability verification.
+Local Cursor Desktop has verified PASS evidence for automatic specialist routing and independent parallel custom-specialist delegation (see `research/evidence/DESKTOP-ACCEPTANCE-RESULTS.md` in the shared-engineering-toolkit).
+Verified in-parent specialist routing remains an accepted operational fallback when native custom-specialist invocation is unavailable (notably some Cloud Agent Task enums), unverified in a given workspace, or fails.
 Do not claim independent agent execution unless invocation evidence exists (task card / subagent id / tool record).
 If delegation is unavailable, explicitly report fallback and perform the classified specialist reviews in the parent context.
 Report actual invoked roles, tools, tests, failures and blockers. Never invent evidence.
