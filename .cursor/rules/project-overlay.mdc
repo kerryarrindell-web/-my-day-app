@@ -1,0 +1,7 @@
+---
+alwaysApply: true
+---
+# My Day overlay (toolkit prepared; gated)
+Canonical production: kerryarrindell-web/-my-day-app (GitHub Pages Christmas Edition xmas-016). Maintenance-only freeze — no feature redesign.
+Preserve offline-first storage key myday-v1, privacy and accessibility regressions. Specialists are advisory reviewers only.
+Do not treat preview repos (my-day-preview, my-day-v11-preview, Origin my-day-bloom) as production.
