@@ -2,12 +2,12 @@
 <html lang="en-GB">
 <head>
   <link rel="stylesheet" href="my-day-v11.css?v=blossom-v7">
-  <link rel="stylesheet" href="bloom-themes.css?v=bloom-visual-21">
-  <link rel="stylesheet" href="bloom-christmas.css?v=xmas-9">
+  <link rel="stylesheet" href="bloom-themes.css?v=bloom-visual-22">
+  <link rel="stylesheet" href="bloom-christmas.css?v=xmas-10">
 <meta charset="utf-8">
 <title>My Day</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bloom-build-id" content="xmas-018">
+<meta name="bloom-build-id" content="xmas-019">
 <meta name="theme-color" content="#fdf6f0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -924,7 +924,7 @@ function openSettings(){
   <label>Daily boost on Today</label><div class="seg"><button type="button" class="${s.moti!==false?'on':''}" onclick="setSetting('moti',true)">Show</button><button type="button" class="${s.moti===false?'on':''}" onclick="setSetting('moti',false)">Hide</button></div>
   <label>Celebrations when I tick things off</label><div class="seg"><button type="button" class="${s.cheer!==false?'on':''}" onclick="setSetting('cheer',true)">On</button><button type="button" class="${s.cheer===false?'on':''}" onclick="setSetting('cheer',false)">Off</button></div>
   <label>Glass effects</label><div class="seg"><button type="button" class="${s.glass!==false?'on':''}" onclick="setSetting('glass',true)">Full</button><button type="button" class="${s.glass===false?'on':''}" onclick="setSetting('glass',false)">Simple (faster)</button></div>
-  <label>Light or dark</label><div class="seg"><button type="button" class="${!s.dark?'on':''}" onclick="event.stopPropagation();setSetting('dark',false)">Light</button><button type="button" class="${s.dark?'on':''}" onclick="event.stopPropagation();setSetting('dark',true)">Dark</button></div><p class="meta" style="margin:8px 0 0">Dark uses Midnight Plum with soft LED. All themes live under More.</p>
+  <label>Light or dark</label><div class="seg"><button type="button" class="${!s.dark?'on':''}" onclick="event.stopPropagation();setSetting('dark',false)">Light</button><button type="button" class="${s.dark?'on':''}" onclick="event.stopPropagation();setSetting('dark',true)">Dark</button></div><p class="meta" style="margin:8px 0 0">Dark uses Midnight Plum. All themes live under More.</p>
   <label>My Google Calendar link</label><input id="cal" value="${esc(s.cal)}" onchange="S.settings.cal=/^https?:/i.test(this.value.trim())?this.value.trim():'https://calendar.google.com/';save();render()">
   <label>Baby tracker link (adds a button on Today)</label><input id="bu" value="${esc(s.babyUrl||'')}" placeholder="https://…" onchange="S.settings.babyUrl=/^https?:/i.test(this.value.trim())?this.value.trim():'';save();render()">
   <label>Alerts</label>${'Notification' in window&&perm!=='denied'?`<button class="btn ${s.notify&&perm==='granted'?'sage':'alt'}" onclick="enableNotify()">${s.notify&&perm==='granted'?'✓ Phone alerts are on':'Turn on phone alerts'}</button>`:'<div class="meta">Phone alerts aren’t available here. You’ll still get a banner when the app is open.</div>'}
@@ -1234,7 +1234,7 @@ function bloomFaithCard(){const f=Array.isArray(S.bloomFaith)?S.bloomFaith:[];co
 let meOpen=null;
 function meTile(id){meOpen=meOpen===id?null:id;render();showPanel()}
 function vMeTime(){const m=meToday(),count=(m.littleWins||[]).length;
- const top=`<div class="bg-section-hero"><h2>A quiet garden for you</h2></div>`;
+ const top=`<div class="bg-section-hero"><h2>${({journal:'📔 My journal',faith:'🙏 My faith',moments:'📸 My moments',wins:'🏆 Little wins',garden:'🌷 Blossom garden',play:'🎲 Play corner'})[meSection]||'A quiet garden for you'}</h2></div>`;
  const back=meSection==='home'?'':`<button class="md131-back" onclick="meNavigate('home')">← Back to Me Time</button>`;
  if(meSection==='faith')return `${top}${back}${bloomFaithCard()}`;
  if(meSection==='journal')return `${top}${back}${bloomReflectionCard()}`;
@@ -1402,7 +1402,7 @@ function setBloomTheme(id){
 function bloomThemeCard(th,cur){
   return `<button type="button" role="option" class="bloom-theme-card" data-season="${th.season||''}" aria-pressed="${th.id===cur?'true':'false'}" onclick="setBloomTheme('${th.id}')">
       <div class="bloom-swatches">${th.swatches.map(c=>`<span class="bloom-swatch" style="background:${c}"></span>`).join('')}</div>
-      <div class="bloom-theme-meta"><strong>${esc(th.label)}</strong><span>${th.led?'Dark · soft gold LED':(th.dark?'Dark':'Light · no LED')}</span></div>
+      <div class="bloom-theme-meta"><strong>${esc(th.label)}</strong><span>${th.dark?'Dark, with a soft glow':'Light'}</span></div>
       <div class="bloom-mini" style="--mini-bg:${th.mini}" aria-hidden="true"></div>
       <span class="bloom-theme-check" aria-hidden="true">${th.id===cur?'✓':''}</span>
     </button>`;
@@ -1413,7 +1413,7 @@ function bloomThemeGallery(){
   const seasonal=Object.values(BLOOM_THEMES).filter(t=>t.season==='christmas');
   return `<section class="card"><h2>🎨 Bloom themes</h2><p class="meta">Choose a look for the whole app. Your choice is saved on this phone and never changes by itself.</p><div class="bloom-theme-gallery" role="listbox" aria-label="Bloom themes">`+
     core.map(th=>bloomThemeCard(th,cur)).join('')+`</div>
-    <div class="bloom-theme-season"><h3>🎄 Seasonal Collection</h3><p class="meta">Christmas Rose, Enchanted Christmas, and Midnight Christmas — available any time of year. Decorative lights and snowfall are separate from Midnight LED borders.</p><div class="bloom-theme-gallery" role="listbox" aria-label="Christmas themes">`+
+    <div class="bloom-theme-season"><h3>🎄 Seasonal Collection</h3><p class="meta">Use these any time of year. You can turn the lights and snow off below.</p><div class="bloom-theme-gallery" role="listbox" aria-label="Christmas themes">`+
     seasonal.map(th=>bloomThemeCard(th,cur)).join('')+`</div>
     <div class="xmas-fx-toggle"><span class="meta" style="font-weight:800">Seasonal effects</span><div class="seg" role="group" aria-label="Seasonal effects"><button type="button" class="${xmasFxOn()?'on':''}" onclick="setXmasFx(true)">Lights &amp; snow</button><button type="button" class="${xmasFxOn()?'':'on'}" onclick="setXmasFx(false)">Calm</button></div></div></div></section>`;
 }

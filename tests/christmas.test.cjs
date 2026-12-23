@@ -6,11 +6,11 @@ const html=fs.readFileSync('index.html','utf8');
 const css=fs.readFileSync('bloom-christmas.css','utf8');
 const sw=fs.readFileSync('sw.js','utf8');
 
-test('Christmas build markers and SW 018',()=>{
- assert.ok(html.includes('content="xmas-018"'));
- assert.ok(sw.includes("CACHE=PREFIX+'018'"));
+test('Christmas build markers and SW 019',()=>{
+ assert.ok(html.includes('content="xmas-019"'));
+ assert.ok(sw.includes("CACHE=PREFIX+'019'"));
  assert.ok(sw.includes('bloom-christmas.css'));
- assert.ok(html.includes('bloom-christmas.css?v=xmas-9'));
+ assert.ok(html.includes('bloom-christmas.css?v=xmas-10'));
  assert.ok(html.includes('xa-garland-2'));
  assert.ok(html.includes('xmas-rail')||html.includes('xmasRail'));
  assert.ok(html.includes('xa-bauble')||html.includes('xa-ornaments'));

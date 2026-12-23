@@ -687,3 +687,36 @@ for(const motion of ['reduce','no-preference'])test(`a note marked done leaves b
  await page.getByText('Delete completed notes').click();expect(await page.evaluate(()=>S.notes.map(n=>n.id))).toEqual(['c']);
  await page.locator('#toast').getByText('Undo').click();expect(await page.evaluate(()=>S.notes.length)).toBe(3);
 });
+
+/* —— xmas-019: inspected in all eight themes —— */
+const lum=`(c=>{const v=c.match(/[\\d.]+/g).map(Number);const k=c.startsWith('color')?1:255;const f=x=>{x/=k;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4};return .2126*f(v[0])+.7152*f(v[1])+.0722*f(v[2])})`;
+test('dark themes keep their own colours and have no bright list tiles',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await seeded(page,'xmas-midnight');await page.goto(URL017);
+ const pri=()=>page.evaluate(()=>getComputedStyle(document.body).getPropertyValue('--pri').trim().toLowerCase());
+ expect(await pri()).toBe('#e7c47a');
+ await page.evaluate(()=>{S.lists.push({id:'b',name:'Baby',emoji:'🍼',items:[]});setBloomTheme('midnight');tab='lists';curList='groc';render()});
+ expect(await pri()).toBe('#e09aba');
+ expect(await page.evaluate(l=>eval(l)(getComputedStyle(document.querySelector('.myday-list-tile')).backgroundColor),lum)).toBeLessThan(.2);
+});
+test('the verse in My faith is readable in light themes',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await seeded(page,'blossom');await page.goto(URL017);
+ for(const th of ['blossom','lavender','sage','peach','xmas-rose','xmas-enchanted']){
+  const L=await page.evaluate(([t,l])=>{setBloomTheme(t);tab='me';meSection='faith';render();return eval(l)(getComputedStyle(document.querySelector('#app .bloom-home-verse p')).color)},[th,lum]);
+  expect(L,th).toBeLessThan(.12)}
+});
+test('short pages are filled to the bottom and buttons are readable',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});await seeded(page,'midnight');await page.goto(URL017);
+ for(const th of ['midnight','xmas-midnight','blossom']){
+  const r=await page.evaluate(t=>{setBloomTheme(t);tab='me';meSection='moments';render();return document.body.getBoundingClientRect().height},th);expect(r).toBeGreaterThanOrEqual(844)}
+ for(const th of ['blossom','lavender','sage','peach','xmas-rose','xmas-enchanted']){
+  const c=await page.evaluate(([t,l])=>{setBloomTheme(t);tab='today';meSection='home';render();const L=eval(l),b=document.querySelector('.bg-today-tasks .btn');return 1.05/(L(getComputedStyle(b).backgroundColor)+.05)},[th,lum]);
+  expect(c,th).toBeGreaterThanOrEqual(4.5)}
+});
+test('small phones and extra-large words do not spill over',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await seeded(page,'blossom');await page.goto(URL017);
+ for(const [w,size] of [[320,'m'],[390,'xl']]){await page.setViewportSize({width:w,height:844});
+  await page.evaluate(s=>{S.settings.size=s;tab='appts';render();apptModal()},size);
+  expect(await page.locator('#atm').evaluate(e=>e.getBoundingClientRect().right<=innerWidth)).toBe(true);
+  await page.evaluate(()=>{closeModal();tab='me';meSection='home';render()});
+  if(size==='m')expect(await page.getByRole('button',{name:'Overwhelmed',exact:true}).evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true)}
+});
