@@ -25,30 +25,31 @@ body{padding-bottom:var(--nav-clear)!important}
 
 /* —— Theme tokens —— */
 body[data-theme="blossom"]{
-  --bg:#fff4f8;--card:#ffffff;--ink:#3a2436;--mute:#8a657c;--pri:#d45684;--pri2:#fce3ee;
+  --bg:#fff4f8;--card:#ffffff;--ink:#3a2436;--mute:#815e74;--pri:#ce3e72;--pri2:#fce3ee;
   --sage:#5fa88a;--sage2:#e4f5ec;--line:#f0d7e2;--shadow:0 10px 28px rgba(170,70,110,.10);
   --inp:#fff;--tip:#fff6e8;--tipink:#7a5520;--hero-a:#c45d8a;--hero-b:#e8a0c0;--surface-2:#ffe9f1;
   --tab-bg:rgba(255,255,255,.88);--accent-grad:linear-gradient(135deg,#f7c0d6,#ffe8f1);
 }
 body[data-theme="lavender"]{
-  --bg:#f5f1fb;--card:#ffffff;--ink:#32284a;--mute:#756891;--pri:#7b63c4;--pri2:#ebe4fb;
+  --bg:#f5f1fb;--card:#ffffff;--ink:#32284a;--mute:#6b5f85;--pri:#7b63c4;--pri2:#ebe4fb;
   --sage:#5fa88a;--sage2:#e4f5ec;--line:#e2d8f2;--shadow:0 10px 28px rgba(90,70,150,.11);
   --inp:#fff;--tip:#f7f2ff;--tipink:#5a4580;--hero-a:#6a55a8;--hero-b:#b39ddb;--surface-2:#eee6ff;
   --tab-bg:rgba(255,255,255,.9);--accent-grad:linear-gradient(135deg,#d4c5f2,#f3edff);
 }
 body[data-theme="sage"]{
-  --bg:#f2f7f3;--card:#ffffff;--ink:#24352c;--mute:#5f7a6a;--pri:#3f8f6e;--pri2:#dff3e8;
+  --bg:#f2f7f3;--card:#ffffff;--ink:#24352c;--mute:#566f60;--pri:#398163;--pri2:#dff3e8;
   --sage:#3f8f6e;--sage2:#e4f5ec;--line:#d5e6db;--shadow:0 10px 28px rgba(40,100,70,.10);
   --inp:#fff;--tip:#f4fae8;--tipink:#4a6230;--hero-a:#2f6f56;--hero-b:#7cbc9a;--surface-2:#e5f4eb;
   --tab-bg:rgba(255,255,255,.9);--accent-grad:linear-gradient(135deg,#bfe3d0,#eef8f2);
 }
 body[data-theme="peach"]{
-  --bg:#fff6ef;--card:#ffffff;--ink:#3c2a20;--mute:#8a6b55;--pri:#d97845;--pri2:#fde7d4;
+  --bg:#fff6ef;--card:#ffffff;--ink:#3c2a20;--mute:#7d614d;--pri:#b95926;--pri2:#fde7d4;
   --sage:#5fa88a;--sage2:#e4f5ec;--line:#f0ddcf;--shadow:0 10px 28px rgba(160,90,40,.10);
   --inp:#fff;--tip:#fff8e6;--tipink:#7a5520;--hero-a:#c86a3a;--hero-b:#f0b27a;--surface-2:#ffe9d6;
   --tab-bg:rgba(255,255,255,.9);--accent-grad:linear-gradient(135deg,#f6d3a2,#fff1e0);
 }
-body[data-theme="midnight"]{
+/* .dark is needed here: an older body.dark rule was replacing these colours */
+body.dark[data-theme="midnight"]{
   --bg:#17131c;--card:#261f2c;--ink:#f4eaf2;--mute:#b7a3b4;--pri:#e09aba;--pri2:#3a2a38;
   --sage:#7cc4a0;--sage2:#21352b;--line:#3a303c;--shadow:none;
   --inp:#1e1822;--tip:#3b3220;--tipink:#e8d29a;--hero-a:#4a3558;--hero-b:#7a4e72;--surface-2:#322838;
@@ -582,3 +583,79 @@ body.dark header .hd-add{color:#241a22!important}
 #app .note{padding-bottom:50px}
 #app .note .note-done{position:absolute;left:6px;bottom:4px;min-height:44px;border:0;background:none;color:#2f6b4e;font-weight:800;font-size:.86em;padding:0 8px}
 #app .done-notes{margin-top:14px}#app .done-notes summary{min-height:32px;font-weight:700;color:var(--mute);cursor:pointer}
+
+/* ===== xmas-019: inspected in all eight themes ===== */
+html{background:var(--bg,#fff4f8);min-height:100%}
+body[data-theme]{min-height:100vh!important;min-height:100dvh!important}
+body{--pri-ink:var(--pri);--sage-ink:color-mix(in srgb,var(--sage) 62%,var(--ink))}
+body[data-theme="blossom"]{--pri-ink:#b32e5e;--sage-ink:#3a6d59}
+body[data-theme="lavender"]{--pri-ink:#684dbc;--sage-ink:#3a6d59}
+body[data-theme="sage"]{--pri-ink:#2d694f;--sage-ink:#2d694f}
+body[data-theme="peach"]{--pri-ink:#9e4c20;--sage-ink:#3a6d59}
+body[data-theme="xmas-rose"]{--mute:#7d505f}
+/* words in the theme colour, on tinted backgrounds */
+body[data-theme]:not(.dark) :is(#app,#modal) :is(.a-cal,.btn.alt:not(.md131-panel *),.md131-back,.x,.xmas-gift-cost,.check-in details a,.moti a){color:var(--pri-ink)!important}
+body[data-theme]:not(.dark) :is(#app,#modal) .a-del{color:#7f4459!important}
+#app .badge{color:var(--sage-ink)}#app .badge.soon{color:var(--pri-ink)}
+body[data-theme]:not(.dark) #app#app .bg-verse :is(.a-cal,.btn){color:var(--pri-ink)!important}
+body.dark[data-theme] #app .chips .chip.on{color:#241a22!important}
+body[data-theme]:not(.dark) #tabs#tabs button.on{color:var(--pri-ink)!important;background:var(--pri2)!important}
+#tabs#tabs button{font-size:max(11.5px,.7em)!important}
+#app .sync{color:var(--mute);opacity:1}
+/* My faith: the verse was white on pale pink */
+#app .bloom-home-verse{color:var(--ink)}
+#app .card:not(.bloom-home-faith) .bloom-home-verse,#app .bloom-prayer .bloom-home-verse{background:color-mix(in srgb,var(--card) 72%,transparent)!important;border-color:color-mix(in srgb,var(--pri) 30%,transparent)!important}
+#app .card:not(.bloom-home-faith) .bloom-home-verse :is(p,cite){color:var(--ink)!important}
+/* slightly deeper plum so white words stay clear to the right-hand edge */
+body[data-theme="blossom"]{--ban:linear-gradient(130deg,#80507d,#93547f 52%,#a3517f)}
+body[data-theme="blossom"] #app#app :is(.bg-home-hero,.bg-verse){background:var(--ban)!important}
+/* list tiles follow the theme */
+body.dark #app#app .myday-list-grid .myday-list-tile{background:color-mix(in srgb,var(--list-accent) 20%,var(--card))!important;border-color:color-mix(in srgb,var(--list-accent) 60%,var(--card))!important}
+body.dark #app#app .myday-list-tile :is(strong,small,.myday-list-open){color:var(--ink)!important}
+body:not(.dark) #app#app .myday-list-tile .myday-list-open{color:color-mix(in srgb,var(--list-accent) 82%,#000)!important}
+#app .myday-list-grid .myday-list-tile{min-height:120px!important}
+/* dark themes: no bright slabs inside panels */
+body.dark #app#app .md131-panel :is(input,textarea){background:var(--inp)!important;color:var(--ink)!important;border:1.5px solid rgba(255,255,255,.22)!important}
+body.dark #app#app .md131-panel .md131-action{background:var(--pri)!important;color:#241a22!important}
+body.dark #app#app .md131-panel :is(.md131-categories,.md131-templates) button{background:rgba(255,255,255,.1)!important;color:var(--ink)!important;border:1px solid rgba(255,255,255,.2)!important}
+body.dark #app#app .md131-panel .md131-categories button.active{background:var(--pri)!important;color:#241a22!important}
+body.dark #app#app .bg-verse :is(.a-cal,.btn){background:rgba(255,255,255,.14)!important;color:var(--ink)!important}
+/* reminders match the theme */
+#banner .alert{background:var(--card);color:var(--ink);border:1.5px solid var(--pri);border-left-width:6px;box-shadow:0 10px 30px rgba(0,0,0,.22)}
+#banner .alert .acts button{background:var(--pri2);color:var(--ink);min-height:44px;padding:0 16px;border-radius:999px}
+/* comfortable tap areas */
+:is(#app,#modal) :is(.a-cal,.a-del){min-height:44px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center}
+#app summary{min-height:44px;display:list-item;padding-block:11px;box-sizing:border-box}
+#app .home-foot summary,#app .done-notes summary{padding-block:11px}
+#app .check-in details a,#app .moti details a{display:inline-block;padding:11px 4px}
+#app .note .x{width:44px;height:44px}#app .md131-entry button{min-width:44px;min-height:44px}
+#modal label:has(>#mnp){min-height:44px}
+/* small phones and large text */
+.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2>div{min-width:0}
+:is(#app,#modal) .grid2 input{min-width:0;width:100%;max-width:100%}
+@media(max-width:350px){.grid2{grid-template-columns:minmax(0,1fr)}}
+body[data-size="xl"] .grid2{grid-template-columns:minmax(0,1fr)}
+.home-tile small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#app .check-in .md131-mood{font-size:clamp(10.9px,.7em,13px);padding-inline:1px!important}
+#app .bg-home-hero span{color:#fff!important}
+#app#app .bg-verse :is(.bloom-home-verse,.bloom-prayer-badge){background:rgba(20,8,18,.2)!important;border-color:rgba(255,255,255,.22)!important}
+#app#app .bg-verse :is(p,cite,blockquote,.meta,h2),#app#app .bloom-home-verse:is(.bg-verse *) :is(p,cite){color:#fff!important}
+body[data-theme="xmas-rose"] #app#app :is(.bg-verse,.md131-panel:not(.green),.bg-section-hero){background:linear-gradient(135deg,#943C54,#a94a62)!important}
+body[data-theme="xmas-enchanted"] #app#app .bg-verse{background:linear-gradient(135deg,#214F3C,#36624d 58%,#8f3a3e)!important}
+#app .md131-total,#app .md131-panel.green p{color:#fff!important}#app#app .md131-panel.green{background:linear-gradient(160deg,#1f6a5d,#23705f)!important}
+body.dark #app#app .moti .a-cal{background:rgba(255,255,255,.12)!important;color:var(--ink)!important}
+body:not(.dark) #app .home-tile small{color:color-mix(in srgb,var(--mute) 80%,var(--ink))}
+#app#app .bg-calendar .bg-day.bg-selected{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--pri)!important}
+#app#app .bg-calendar .bg-day:is(.bg-health,.bg-family,.bg-personal,.bg-other){background:var(--day,#8f3f71)!important}
+#app .bg-day.bg-health{--day:#a03a6a}#app .bg-day.bg-family{--day:#684dbc}#app .bg-day.bg-personal{--day:#2d6a55}#app .bg-day.bg-other{--day:#7d5a1d}
+#app .check-in details a,#app .moti details a{min-width:44px;text-align:center}
+#more-notes button[data-c]{width:44px!important;height:44px!important}
+#tabs#tabs button{min-width:0;letter-spacing:-.01em}body[data-size="xl"] #tabs#tabs button{font-size:12.5px!important}
+body.dark #app#app .bg-calendar{background:var(--card)!important;border-color:var(--line)!important}
+body.dark #app#app .bg-calendar .bg-day:not(.bg-health,.bg-family,.bg-personal,.bg-other){background:var(--pri2)!important;color:var(--ink)!important;border-color:var(--line)!important}
+#app .md131-panel.green .btn.alt{background:rgba(255,255,255,.12)!important;color:#fff!important}
+#app .bloom-prayer .bloom-prayer-badge{color:var(--pri-ink)}
+@media(max-width:350px){.check-in .md131-moods{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body:not(.dark) #app .card:not(.bg-verse) .bloom-prayer-badge{color:var(--ink)!important}
+#app .md131-surprise p,#app .md131-surprise,#app .md131-entry span{color:#fff!important}#app#app .md131-panel .md131-entry{background:rgba(20,8,18,.16)}#app#app .md131-surprise{background:rgba(20,8,18,.16)}
+.home-tile{padding:10px 8px 10px 10px;column-gap:7px}.home-tile b{font-size:.82em;letter-spacing:-.005em}

@@ -19,7 +19,7 @@ body[data-theme="xmas-enchanted"]{
   --xmas-flake:rgba(33,79,60,.38);--xmas-garland:#214F3C;
   --xmas-orn-a:#A83E42;--xmas-orn-b:#D9B975;
 }
-body[data-theme="xmas-midnight"]{
+body.dark[data-theme="xmas-midnight"]{
   --bg:#151D1B;--card:#1e2a26;--ink:#F5E5C7;--mute:#b8c4b0;--pri:#E7C47A;--pri2:#2B4035;
   --sage:#6fa88a;--sage2:#24352c;--line:#2f3c36;--shadow:none;
   --inp:#1a2420;--tip:#3a3220;--tipink:#E7C47A;--hero-a:#2B4035;--hero-b:#38282D;--surface-2:#1c2824;

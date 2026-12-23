@@ -61,5 +61,4 @@ window.MyDay11={
  backup(){originalBackup();openModal('<h2>💾 Backup check</h2><p>Please check that the backup JSON file is saved in Downloads before confirming.</p><div class="mbtns"><button class="btn" onclick="MyDay11.confirmBackup()">I saved the backup</button><button class="btn alt" onclick="closeModal()">Not saved yet</button></div>')},
  confirmBackup(){S.settings.v11BackupDismissed=day();save();closeModal();render();toast('Backup reminder updated')},snooze(){S.settings.v11BackupDismissed=day();save();render()}
 };
-render();
 })();

@@ -1,0 +1,83 @@
+/* One drawn icon set for the whole app. Each icon sits in a round medallion and takes its colour from a single hue (--h),
+   so a section or shopping aisle keeps the same colour everywhere, in light and dark looks. */
+const BloomIcons=(()=>{
+const D={
+cal:'<rect class="f" x="4" y="5.500" width="16" height="15" rx="4"/><path class="w" d="M4 10.500h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Z"/><path d="M8.500 3.500v4M15.500 3.500v4"/>',
+note:'<path class="f" d="M5 7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v7l-6 6H8a3 3 0 0 1-3-3Z"/><path class="w" d="M19 14h-4a2 2 0 0 0-2 2v4Z"/><path d="M8.500 8.500h7M8.500 12h4"/>',
+candle:'<path class="w" d="M8.500 12h7v6.500a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2Z"/><path class="f" d="M12 10c-2 0-3-1.300-3-2.800C9 5.300 11 4.500 12 2.800c1 1.700 3 2.500 3 4.400C15 8.700 14 10 12 10Z"/><path d="M5 20.500h14"/>',
+book:'<path class="f" d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500Z"/><path d="M12 6.500v13M14.700 9.300c.9-.3 1.800-.4 2.700-.4"/>',
+pill:'<g transform="rotate(-45 12 12)"><rect class="w" x="3.500" y="8" width="17" height="8" rx="4"/><path class="f" d="M12 8h4.500a4 4 0 0 1 0 8H12Z"/></g>',
+think:'<path class="f" d="M12 4c5 0 8.500 3 8.500 7s-3.500 7-8.500 7c-1 0-2-.1-2.900-.4L5 20l.8-3.900C4.300 14.800 3.500 13 3.500 11c0-4 3.500-7 8.500-7Z"/><path d="M8.500 11h.01M12 11h.01M15.500 11h.01" stroke-width="2.300"/>',
+sun:'<circle class="f" cx="12" cy="12" r="4.500"/><path d="M12 3v1.500M12 19.500V21M3 12h1.500M19.500 12H21M5.600 5.600l1.100 1.100M17.300 17.300l1.100 1.100M5.600 18.400l1.100-1.100M17.300 6.700l1.100-1.100"/>',
+moon:'<path class="f" d="M19.500 14.500A8 8 0 1 1 10 4.200a6.500 6.500 0 0 0 9.500 10.300Z"/><path d="M16.500 5v3M15 6.500h3"/>',
+heart:'<path class="f" d="M12 20S4 15.200 4 9.500A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 8 2.200C20 15.200 12 20 12 20Z"/><path d="M7 9.700c0-1.100.7-1.900 1.600-2.100"/>',
+basket:'<path class="f" d="M4 10h16l-1.500 8.200a2.500 2.500 0 0 1-2.500 2H8a2.500 2.500 0 0 1-2.500-2Z"/><path d="m8 10 2.500-5.500M16 10l-2.500-5.500M9.500 13.500v3.500M14.500 13.500v3.500"/>',
+babyb:'<path class="f" d="M8 10.500h8V18a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3Z"/><path class="w" d="M8 10.500C8 8.500 9.500 8 10 7h4c.5 1 2 1.500 2 3.500Z"/><path d="M10.500 7V5.500a1.500 1.500 0 0 1 3 0V7M8 14h2.500M8 17h2.500"/>',
+check:'<rect class="f" x="4" y="4" width="16" height="16" rx="5"/><path d="m8 12.300 2.800 2.700L16 9.500"/>',
+gift:'<rect class="f" x="5" y="11" width="14" height="9.500" rx="2"/><rect class="w" x="3.500" y="7.500" width="17" height="4" rx="1.500"/><path d="M12 7.500v13M12 7.500C8 7.500 7 3.500 9.500 3.500c1.500 0 2.500 2 2.500 4 0-2 1-4 2.500-4 2.500 0 1.500 4-2.500 4Z"/>',
+bowl:'<path class="f" d="M3.500 12h17a8.500 8.500 0 0 1-5 7.500h-7a8.500 8.500 0 0 1-5-7.500Z"/><path d="M9.500 8.500c-1-1 1-2 0-3.500M14 8.500c-1-1 1-2 0-3.500"/>',
+clock:'<circle class="f" cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/>',
+milk:'<path class="w" d="M7 10h10v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2Z"/><path class="f" d="M7 13.500h10v4H7Z"/><path class="w" d="m7 10 2-4h6l2 4ZM9 6V3.500h6V6Z"/>',
+egg:'<path class="w" d="M12 3.500c3.500 0 6.500 5 6.500 9.500a6.500 6.500 0 0 1-13 0c0-4.500 3-9.500 6.500-9.500Z"/><circle class="f" cx="12" cy="13.500" r="3"/>',
+cheese:'<path class="f" d="M3.500 13 15 5.500c3 .5 5.500 3.500 5.500 7.500v5h-17Z"/><path d="M3.500 13h17"/><circle class="w" cx="9" cy="15.600" r="1.200"/><circle class="w" cx="15.500" cy="15.600" r="1"/>',
+butter:'<path class="f" d="M4 11h16v6a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 17Z"/><path class="w" d="m4 11 3-4h10l3 4Z"/><path d="M14 11v7.500"/>',
+pot:'<path class="f" d="M6 9h12l-1.300 10a2 2 0 0 1-2 1.700H9.300a2 2 0 0 1-2-1.700Z"/><rect class="w" x="5" y="6" width="14" height="3.200" rx="1.500"/><path d="M9.500 13.500h5"/>',
+apple:'<path class="f" d="M12 8c-1.500-1.200-7-1.800-7 4.500 0 4.500 3 8.200 5.200 8.200.8 0 1.200-.4 1.800-.4s1 .4 1.800.4c2.200 0 5.200-3.700 5.200-8.200C19 6.200 13.500 6.800 12 8Z"/><path d="M12 8c0-2 .8-3.800 2.500-4.500"/>',
+banana:'<path class="f" d="M5 5c0 7 4 12.500 11.500 13.500 1.500.2 3-.5 3.500-1.500C13.500 16 9 12 8 4.500 7 3.500 5 3.800 5 5Z"/><path d="M6.500 6.500c.7 4.500 3.500 8 7.500 9.700"/>',
+berries:'<circle class="f" cx="9" cy="11" r="3.300"/><circle class="f" cx="15" cy="11" r="3.300"/><circle class="f" cx="12" cy="16.500" r="3.300"/><path d="M12 8c0-2 1-3.500 3-4.500"/>',
+citrus:'<circle class="f" cx="12" cy="12" r="8"/><circle class="w" cx="12" cy="12" r="5.600"/><path d="M12 6.500v11M7.200 9.300l9.600 5.400M16.800 9.300l-9.600 5.400" stroke-width="1.100"/>',
+carrot:'<path class="f" d="M9 9.500c2-2 5.500-.5 5.500 2C14.500 14 8 19 4.500 19.800 5 16 7.500 11 9 9.500Z"/><path d="M13.500 9.500c0-3 1.500-5.500 4-6M14 10c2.500-1.500 4.500-1.500 6.500-.5M9 14l1.500 1"/>',
+tomato:'<path class="f" d="M12 7.500c5-2 8 1 8 5 0 4.500-3.500 7.500-8 7.500s-8-3-8-7.500c0-4 3-7 8-5Z"/><path d="M12 7.500V4.500M12 7.500c-1.500-1.500-3-1.500-4-1M12 7.500c1.500-1.500 3-1.500 4-1"/>',
+leaf:'<path class="f" d="M5 19C3.500 10 9 4.500 19.500 4.500 20 15 14 20.500 5 19Z"/><path d="M5 19c3-5 6-8 10-10M9 14.500v-4M10.500 13.500h4"/>',
+drum:'<path class="f" d="M13 4c4 0 7 3 7 6.500 0 4-4 6.500-8 5.500l-1.500 1.500-3-3L9 13C8 8.500 9.500 4 13 4Z"/><path class="w" d="m7.500 14.500 3 3-2 1.500c.3 1.500-1.800 2.500-2.700 1.200C4.300 19.500 5 17.300 6.300 17Z"/>',
+steak:'<path class="f" d="M7 6c4-3 13-1.500 13 5 0 5-4 4-6.500 6S6 20.500 4.500 17 3.500 8.500 7 6Z"/><circle class="w" cx="14.500" cy="9.500" r="2"/>',
+sausage:'<path class="f" d="M5 8.500C4 12 9 19 15.500 19.500c3 .2 4-3.500 1.500-4.500-4-1.500-6-4-7.500-7.500C8.500 5 5.700 6 5 8.500Z"/><path d="M5.500 7 4 4.500M17.500 19l2 2"/>',
+fish:'<path class="f" d="M3.500 12C6 7.500 12 6 16 11l4.500-3.500v9L16 13c-4 5-10 3.500-12.500-1Z"/><path d="M7.700 11.200h.01" stroke-width="2.300"/>',
+loaf:'<path class="f" d="M7 5h10c4 0 4.500 5 2 6v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7C2.500 10 3 5 7 5Z"/><path d="M9.500 9.500v3M14.500 9.500v3"/>',
+bun:'<path class="f" d="M4 12c0-5 4-7 8-7s8 2 8 7Z"/><path class="w" d="M4.500 12h15l-1.300 6.500a2 2 0 0 1-2 1.500H7.800a2 2 0 0 1-2-1.500Z"/><path d="M9 8.800h.01M12.500 7.700h.01M15.500 9.200h.01" stroke-width="2"/>',
+tin:'<path class="f" d="M6 6.500v11c0 1.500 2.700 2.800 6 2.800s6-1.300 6-2.800v-11"/><ellipse class="w" cx="12" cy="6.500" rx="6" ry="2.700"/><path d="M6 11.500c0 1.500 2.700 2.700 6 2.700s6-1.200 6-2.700"/>',
+jar:'<path class="f" d="M7 8h10c1.500 1 2 2.500 2 4v6a2.500 2.500 0 0 1-2.500 2.500h-9A2.500 2.500 0 0 1 5 18v-6c0-1.500.5-3 2-4Z"/><rect class="w" x="7" y="4" width="10" height="4" rx="1.500"/><path d="M9 13.500h6"/>',
+box:'<rect class="f" x="6" y="3.500" width="12" height="17" rx="2"/><circle class="w" cx="12" cy="13" r="3"/><path d="M9 7h6"/>',
+bottle:'<path class="f" d="M10 3.500h4V8c2 1 3 2.500 3 4.500v6a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-6C7 10.500 8 9 10 8Z"/><path class="w" d="M7 13h10v4H7Z"/>',
+snow:'<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 6.500l2.500-2M9.500 19.500l2.500-2 2.500 2"/><circle class="f" cx="12" cy="12" r="2.800"/>',
+ice:'<path class="w" d="m7.500 12 4.500 9 4.500-9Z"/><path class="f" d="M6 12a2 2 0 0 1 .3-3.800 5.800 5.800 0 0 1 11.400 0A2 2 0 0 1 18 12Z"/>',
+pizza:'<path class="f" d="M3.500 7.500C9 4 15 4 20.500 7.500L12 21Z"/><path d="M5 10c4.500-2.500 9.500-2.500 14 0"/><circle class="w" cx="10.500" cy="12" r="1.300"/><circle class="w" cx="13" cy="15.500" r="1"/>',
+biscuit:'<circle class="f" cx="12" cy="12" r="8"/><path d="M9 9h.01M14 8.500h.01M15.500 13h.01M11 12.500h.01M9 16h.01M13.500 16h.01" stroke-width="2.300"/>',
+choc:'<rect class="f" x="6" y="3.500" width="12" height="17" rx="2"/><path d="M12 3.500V12M6 8h12"/><path class="w" d="M6 12h12v6.500a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2Z"/>',
+bag:'<path class="f" d="M6.500 5h11l1 3-1 4 1 4.500-1 3h-11l-1-3 1-4.500-1-4Z"/><circle class="w" cx="12" cy="12.300" r="3.200"/>',
+cup:'<path class="f" d="M5 9.500h12V15a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5Z"/><path d="M17 11h1a2.500 2.500 0 0 1 0 5h-1.200M9 6.800c-.8-.9.8-1.700 0-3M13 6.800c-.8-.9.8-1.700 0-3"/>',
+glass:'<path class="w" d="M6.500 4.500h11L16.200 19a2 2 0 0 1-2 1.800H9.800a2 2 0 0 1-2-1.800Z"/><path class="f" d="M7 10.500c2-1.200 3.500 1.200 5 0s3-1.200 5 0L16.200 19a2 2 0 0 1-2 1.800H9.800a2 2 0 0 1-2-1.800Z"/>',
+wine:'<path class="f" d="M7 4h10c1 5-1 9-5 9s-6-4-5-9Z"/><path d="M12 13v7M8.500 20.500h7"/>',
+brush:'<rect class="f" x="10.500" y="9" width="3" height="12" rx="1.500"/><rect class="w" x="8.500" y="3" width="7" height="6" rx="1.800"/><path d="M11 3v3M13.200 3v3"/>',
+pump:'<path class="f" d="M7 11.500a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2Z"/><path class="w" d="M9.500 13h5v4h-5Z"/><path d="M12 9.500v-5M15 4.500H9.500L8 6"/>',
+soap:'<rect class="f" x="4" y="11" width="16" height="9" rx="4"/><rect class="w" x="7.500" y="13.500" width="9" height="4" rx="2"/><circle class="w" cx="9" cy="6.500" r="2"/><circle class="w" cx="14.500" cy="5.500" r="1.300"/>',
+plaster:'<g transform="rotate(-40 12 12)"><rect class="f" x="3" y="8" width="18" height="8" rx="4"/><rect class="w" x="9" y="8" width="6" height="8"/></g>',
+roll:'<path class="w" d="M8 4.500h9c2 0 3 2.500 3 5.500v10h-9V13"/><ellipse class="f" cx="8" cy="10" rx="4" ry="5.500"/><ellipse class="w" cx="8" cy="10" rx="1.300" ry="1.900"/>',
+spray:'<path class="f" d="M8 11h7c1 1.500 1.500 3 1.500 5v3a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2v-3c0-2 .5-3.500 1.500-5Z"/><path class="w" d="M9 11V8h4.500v3ZM6.500 4h8v4h-8Z"/><path d="M18 4.500h1.500M18 7h1.500"/>',
+sponge:'<rect class="f" x="3.500" y="7.500" width="17" height="11" rx="3"/><path d="M3.500 14.500h17"/><path d="M8 11h.01M12 10.500h.01M16 11.300h.01" stroke-width="2.200"/>',
+bin:'<path class="f" d="M10 8c-5 2-6 5-6 8.500 0 3 2 4 8 4s8-1 8-4C20 13 19 10 14 8Z"/><path class="w" d="M9 4.500 10 8h4l1-3.500c-2 1-4 1-6 0Z"/>',
+nappy:'<path class="f" d="M3.500 7h17v3.500C16 11 14.500 14 14 18.500h-4C9.500 14 8 11 3.500 10.500Z"/><path d="M7 7v2.500M17 7v2.500"/>',
+dummy:'<circle class="w" cx="12" cy="17.300" r="3"/><path class="f" d="M5 11.500c0-2 3-3 7-3s7 1 7 3-3 3.200-7 3.200-7-1.200-7-3.200Z"/><path class="w" d="M10 8.500c-1-4.500 5-4.500 4 0Z"/>',
+vest:'<path class="f" d="M8 4.500 4 7l1.500 4L8 10v10h8V10l2.500 1L20 7l-4-2.500c-1 2.500-7 2.500-8 0Z"/>',
+paw:'<path class="f" d="M12 12c3 0 5.500 3 5.500 5.500S15.500 20 12 19.500s-5.500.5-5.500-2S9 12 12 12Z"/><circle class="f" cx="6" cy="11" r="1.800"/><circle class="f" cx="9.700" cy="7" r="2"/><circle class="f" cx="14.300" cy="7" r="2"/><circle class="f" cx="18" cy="11" r="1.800"/>',
+star:'<path class="f" d="m12 3.500 2.500 5.300 5.800.7-4.300 4 1.100 5.700L12 16.400l-5.100 2.800L8 13.500l-4.300-4 5.800-.7Z"/>',
+cupw:'<path class="f" d="M7 4h10v5.500a5 5 0 0 1-10 0Z"/><path d="M7 5.500H4c0 3.500 1 5 3.500 5.500M17 5.500h3c0 3.500-1 5-3.500 5.500M12 14.500v3"/><path class="w" d="M8.500 17.500h7v3h-7Z"/>',
+cam:'<path class="f" d="M4 9a2 2 0 0 1 2-2h2l1.500-2.500h5L16 7h2a2 2 0 0 1 2 2v8.500a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><circle class="w" cx="12" cy="13" r="3.500"/>',
+flower:'<path d="M12 12v9M12 18.500c2 0 4-1 5-3"/><circle class="f" cx="12" cy="4.800" r="2.500"/><circle class="f" cx="15.300" cy="8" r="2.500"/><circle class="f" cx="8.700" cy="8" r="2.500"/><circle class="f" cx="12" cy="11.200" r="2.500"/><circle class="w" cx="12" cy="8" r="2"/>',
+dice:'<rect class="f" x="4.500" y="4.500" width="15" height="15" rx="4.500"/><path d="M9 9h.01M15 15h.01M12 12h.01M15 9h.01M9 15h.01" stroke-width="2.400"/>',
+dials:'<path d="M4 8h16M4 16h16"/><circle class="f" cx="9" cy="8" r="2.800"/><circle class="w" cx="15" cy="16" r="2.800"/>',
+bell:'<path class="f" d="M12 4a6 6 0 0 1 6 6c0 4.500 1.500 5.500 1.500 7h-15c0-1.500 1.500-2.500 1.500-7a6 6 0 0 1 6-6Z"/><path d="M10 20h4"/>',
+cross:'<path class="f" d="M10 4h4a1 1 0 0 1 1 1v4h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4H5a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h4V5a1 1 0 0 1 1-1Z"/>',
+home:'<path class="f" d="M4.500 11 12 4.500l7.500 6.500V18a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2Z"/><path class="w" d="M9.500 20v-5a2.500 2.500 0 0 1 5 0v5Z"/>',
+spark:'<path class="f" d="M12 3.500c.8 5 3.500 7.700 8.500 8.500-5 .8-7.700 3.500-8.500 8.500-.8-5-3.500-7.700-8.500-8.500 5-.8 7.700-3.500 8.500-8.500Z"/>'};
+/* section: [icon, hue] */
+const SEC={today:['flower',0],lists:['basket',55],appts:['cal',295],me:['heart',12],notes:['note',88],prayer:['candle',75],pills:['pill',205],capture:['think',245],boost:['sun',75],verse:['book',160],groc:['basket',55],baby:['babyb',350],todo:['check',240],xmasgifts:['gift',25],meals:['bowl',135],routines:['clock',215],journal:['book',285],faith:['candle',75],moments:['cam',230],wins:['cupw',85],garden:['flower',145],play:['dice',330],settings:['dials',260],allnotes:['note',88],more:['spark',310],soon:['bell',185],health:['cross',15],family:['home',150],personal:['spark',75],other:['clock',255],rest:['moon',275],food:['bowl',55],water:['glass',220],fun:['dice',330],support:['heart',12],breathe:['leaf',165],job:['check',0],shop:['basket',55],cal:['cal',295],note:['note',88],bouquet:['flower',350]};
+const AISLE=[['milk',240],['apple',145],['drum',22],['loaf',68],['jar',45],['snow',215],['biscuit',335],['cup',185],['pump',305],['spray',265],['babyb',350],['paw',100]];
+/* first match wins; the number is the aisle for things she types herself */
+const ITEM=[[/baby milk|formula|bottle clean/,'babyb',10],[/nappy cream|nappy bags/,'jar',10],[/napp(y|ies)/,'nappy',10],[/wipes|cotton/,'roll',8],[/dumm|teeth(ing|er)/,'dummy',10],[/vest|muslin|babygrow|sleepsuit/,'vest',10],[/peanut|nutella|jam\b|honey|marmite|marmalade|gravy|stock|sauce|mayo|curry|spice|salt|pepper$|sugar|flour|coffee/,'jar',4],[/ice cream|loll/,'ice',5],[/frozen|ice\b/,'snow',5],[/pizza/,'pizza',5],[/milk|cream\b|custard/,'milk',0],[/egg/,'egg',0],[/butter|spread|marg/,'butter',0],[/chees|mozz|cheddar/,'cheese',0],[/yog|fromage/,'pot',0],[/banana/,'banana',1],[/grape|berr|cherr(y|ies)$/,'berries',1],[/orange juice|apple juice|juice|squash|smoothie/,'glass',7],[/orange|satsuma|lemon|lime|clementine|grapefruit/,'citrus',1],[/apple|pear|peach|plum|mango/,'apple',1],[/carrot|parsnip/,'carrot',1],[/fish|salmon|cod\b|tuna|sardine|prawn|haddock/,'fish',2],[/sweetcorn|beans|soup|tinned|chopped tom/,'tin',4],[/lettuce|salad|spinach|broccoli|cabbage|kale|herb|cucumber|courgette|celery|pea|leek/,'leaf',1],[/tomato|onion|potato|pepper|garlic|avocado|mushroom|veg/,'tomato',1],[/chicken|turkey/,'drum',2],[/sausage|hot dog/,'sausage',2],[/mince|bacon|gammon|ham\b|lamb|pork|steak|beef|meat/,'steak',2],[/roll$|kitchen roll|toilet roll|tissue|sanitary|pads|towel|foil|cling|baking paper/,'roll',9],[/bread|loaf|toast/,'loaf',3],[/rolls|wrap|bagel|crumpet|pitta|naan|croissant|muffin|bun|cake/,'bun',3],[/pasta|noodle|rice$|spaghetti/,'bowl',4],[/cereal|oats|porridge|cracker|stuffing/,'box',4],[/oil|vinegar|ketchup|bottle/,'bottle',4],[/chocolate(?! drink)|cocoa/,'choc',6],[/crisp|popcorn|nuts|sweets|dried|stick/,'bag',6],[/biscuit|cookie|bar/,'biscuit',6],[/tea|hot drink/,'cup',7],[/wine|beer|prosecco|gin/,'wine',7],[/water|fizzy|cola|lemonade/,'bottle',7],[/tooth|razor/,'brush',8],[/soap/,'soap',8],[/paracet|plaster|vitamin|medicine|calpol|ibuprofen|tablet/,'plaster',8],[/shampoo|condition|gel|deodorant|cream|lotion|wash|moistur/,'pump',8],[/bin bag|bag/,'bin',9],[/sponge|cloth/,'sponge',9],[/spray|clean|bleach|detergent|softener|freshener|dishwasher|laundry|polish/,'spray',9],[/dog|cat\b|pet|litter/,'paw',11]];
+const pic=(n,x='')=>`<svg class="di" viewBox="0 0 24 24" aria-hidden="true">${D[n]||D.basket}${x}</svg>`;
+const med=(n,h,c='',x='')=>`<span class="med ${c}" style="--h:${h}" aria-hidden="true">${pic(n,x)}</span>`;
+const day=()=>`<text x="12" y="18.300">${new Date().getDate()}</text>`;
+const sec=(k,c)=>{const s=SEC[k]||SEC.todo;return med(s[0],s[1],c,s[0]==='cal'?day():'')};
+const item=(name,list)=>{const t=String(name).toLowerCase();let a=typeof CAT==='undefined'?-1:CAT.findIndex(c=>c[2].some(n=>n.toLowerCase()===t));const r=ITEM.find(x=>x[0].test(t));if(a<0&&r)a=r[2];if(a<0){const s=SEC[list]||SEC.groc;return[s[0],s[1]]}return[r?r[1]:AISLE[a][0],AISLE[a][1]]};
+return{med,sec,pic,item,day,hue:k=>(SEC[k]||SEC.todo)[1],aisle:i=>AISLE[i]||['star',85],has:k=>!!SEC[k]}})();
