@@ -56,13 +56,13 @@ render=function(){
     const first=!shown;
     shown=id;const on=app.querySelector('.seg2 [aria-pressed=true]');if(on)on.parentNode.scrollLeft=on.offsetLeft-on.parentNode.offsetLeft-60;arrive=()=>enter(app.firstElementChild,from,first)}
   if(act&&document.activeElement===document.body){const e=document.getElementById(act);if(e&&app.contains(e))e.focus({preventScroll:true})}
-  document.body.classList.toggle('still',S.settings.motion==='gentle');lastAdd=null;nav();air();if(tab==='today')stem();if(arrive){const f=arrive;arrive=null;f()}
+  document.body.classList.toggle('still',S.settings.motion==='gentle');lastAdd=null;syncMenus();nav();air();if(tab==='today')stem();if(arrive){const f=arrive;arrive=null;f()}
   const meta=document.querySelector('meta[name=theme-color]');if(meta)meta.content=getComputedStyle(document.body).getPropertyValue('--g').trim();
 };
 function nav(){const at=tab==='notes'?'today':tab,b=(t,n)=>`<button class="t${at===t?' on':''}" ${at===t?'aria-current="page"':''} onclick="flGo('${t}')">${ic(IC[t])}${n}</button>`;
   const h=b('today','Today')+b('lists','Lists')+`<button id="hd-add" onclick="flAdd()" aria-label="Add anything">${ic(IC.plus)}</button>`+b('appts','Calendar')+b('me','Me');
   const n=$('#tabs'),t=document.createElement('nav');t.innerHTML=h;[...t.children].forEach((c,i)=>n.children[i]?morph(n.children[i],c):n.appendChild(c.cloneNode(true)));
-  const on=n.querySelector('.t.on');n.style.setProperty('--seen',on?1:0);if(on)n.style.setProperty('--at',on.offsetLeft+on.offsetWidth/2+'px')}
+  const on=n.querySelector('.t.on');n.style.setProperty('--seen',on?1:0);if(on){n.style.setProperty('--at',on.offsetLeft+'px');n.style.setProperty('--w',on.offsetWidth+'px')}}
 window.flGo=t=>{if(t===tab&&!(t==='me'&&meSection!=='home')){scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'});return}
   places[screenId()]=scrollY;homeOpen=null;meOpen=null;tasksAll=false;if(t==='me')meSection='home';tab=t;render();scrollTo(0,places[screenId()]||0)};
 
@@ -87,7 +87,7 @@ function enter(scr,from,first){if(reduceMotion)return;if(S.settings.motion==='ge
   scr.querySelectorAll('.board').forEach(b=>later(b,()=>[...b.children].slice(0,8).map((e,i)=>go(e,[{opacity:0,transform:`translate3d(${i%2?40:-40}px,-46px,0) rotate(${i%2?14:-14}deg) scale(1.15)`},{opacity:1,transform:'none'}],i*120,720,SPR))));
   scr.querySelectorAll('.week,.meadow').forEach(b=>later(b,()=>[...b.children].map((e,i)=>[go(e.querySelector('i'),[{transform:'scaleY(0)',transformOrigin:'50% 100%'},{transform:'none',transformOrigin:'50% 100%'}],i*70,700),go(e.querySelector('svg'),[{opacity:0,scale:0,translate:'0 40px'},{opacity:1,scale:1,translate:'0 0'}],120+i*70,900,SPR)])));
   scr.querySelectorAll('.cat-grid,.needs').forEach(b=>later(b,()=>[...b.children].slice(0,16).map((e,i)=>go(e,[{opacity:0,scale:.6},{opacity:1,scale:1}],i*40,520,SPR))));
-  scr.querySelectorAll('.lines').forEach(b=>later(b,()=>kids(b,[{opacity:0,transform:'translate3d(36px,0,0)'},{opacity:1,transform:'none'}],70)));
+  scr.querySelectorAll('.lines').forEach(b=>later(b,()=>kids(b,[{opacity:0,scale:.7},{opacity:1,scale:1}],70).map(a=>a)));
   scr.querySelectorAll('.bg-coming-up,.breathe,.band>h2').forEach(b=>later(b,()=>b.children.length?kids(b,up,90):[go(b,up,0)]))}
 /* petals drift past behind the page; fireflies come out for Midnight Plum; Christmas has its snow */
 function air(){let a=$('#air');const k=!live()||isXmasTheme()?'':S.settings.dark?'glow':'petal';if((a?a.dataset.k:'')===k)return;if(a)a.remove();if(!k)return;a=document.createElement('div');a.id='air';a.dataset.k=k;a.setAttribute('aria-hidden','true');
@@ -115,14 +115,18 @@ celebrate=function(kind){if(S.settings.cheer===false)return;const big=kind!=='on
   const c=$('#cheer');c.innerHTML=`<span class="${big?'big':''}">${esc(strip(cheerMsg(kind)))}</span>`;clearTimeout(cheerT);cheerT=setTimeout(()=>{c.innerHTML=''},big?3600:2200)};
 meCelebrate=function(){celebrate('one');petals(6,lastClick.x,Math.max(40,lastClick.y-20))};
 const oldToast=toast;toast=(m,u)=>{$('#cheer').innerHTML='';oldToast(strip(m),u)};
-const oldModal=openModal;openModal=h=>{const was=!$('#modalwrap').hidden;oldModal(tidy(h).replace(/color:#1a56c4/g,'color:var(--pri)').replace(/<label>Glass effects<\/label><div class="seg">.*?<\/div>/s,'').replace('📌 Keep at','Keep at').replace('All themes live under More.','All looks are behind the flower button.'));if(!was&&!reduceMotion){const f=$('#modal form');[...$('#modal').children].flatMap(e=>e===f?[...f.children]:[e]).slice(0,14).forEach((e,i)=>e.animate([{opacity:0,transform:'translate3d(0,26px,0)'},{opacity:1,transform:'none'}],{duration:460,delay:90+i*34,easing:SPR,fill:'backwards'}))}};
+const oldModal=openModal;openModal=h=>{const was=!$('#modalwrap').hidden;oldModal(pillMenus(tidy(h)).replace(/color:#1a56c4/g,'color:var(--pri)').replace(/<label>Glass effects<\/label><div class="seg">.*?<\/div>/s,'').replace('📌 Keep at','Keep at').replace('All themes live under More.','All looks are behind the flower button.'));if(!was&&!reduceMotion){const f=$('#modal form');[...$('#modal').children].flatMap(e=>e===f?[...f.children]:[e]).slice(0,14).forEach((e,i)=>e.animate([{opacity:0,transform:'translate3d(0,26px,0)'},{opacity:1,transform:'none'}],{duration:460,delay:90+i*34,easing:SPR,fill:'backwards'}))}};
 micBtn=t=>SR?`<button type="button" class="mic" id="mic-${t}" onclick="mic('${t}')" aria-label="Speak">${ic(IC.mic)}</button>`:'';
 renderBanner=function(){$('#banner').innerHTML=alerts.map(a=>`<div class="alert" role="alert"><b>${esc(a.title.replace(/^(⏰|💊|📅)\s/u,''))}</b>${esc(a.body)}<div class="acts">${a.tid?`<button onclick="bnDone('${a.key}')">Done</button>`:''}<button onclick="bnSnooze('${a.key}')">Snooze 10 min</button><button onclick="bnOk('${a.key}')">OK</button></div></div>`).join('')};
 
 /* ---------- shared pieces ---------- */
 const top=(t,p,back)=>`<div class="top">${back?`<button class="back" onclick="${back[1]}">${ic(IC.l)}${back[0]}</button>`:''}<h1>${t}</h1>${p?`<p>${p}</p>`:''}</div>`;
 /* [id, label, note, panel()] opens in place; [id, label, note, null, action] goes somewhere */
-const lines=(t,open,fn)=>`<div class="lines">${t.map(x=>`<div data-k="line-${x[0]}"><button type="button" class="line" id="tile-${x[0]}" ${x[3]?`aria-expanded="${open===x[0]}"`:''} onclick="${x[3]?`${fn}('${x[0]}')`:x[4]}">${esc(x[1])}<small>${esc(x[2]||'')}</small>${ic(IC.r)}</button>${x[3]&&open===x[0]?`<div class="home-panel">${x[3]()}</div>`:''}</div>`).join('')}</div>`;
+const lines=(t,open,fn)=>{const on=t.find(x=>x[3]&&x[0]===open);return `<div class="lines">${t.map(x=>`<button type="button" class="line" id="tile-${x[0]}" ${x[3]?`aria-expanded="${open===x[0]}"`:''} onclick="${x[3]?`${fn}('${x[0]}')`:x[4]}">${esc(x[1])}${x[2]?`<small>${esc(x[2])}</small>`:''}</button>`).join('')}${on?`<div class="home-panel" data-k="panel-${on[0]}">${on[3]()}</div>`:''}</div>`};
+/* Drop-down menus become pills. The real menu stays underneath, so saving works exactly as before. */
+const pillMenus=h=>h.replace(/<select id="(\w+)">([\s\S]*?)<\/select>/g,(m,id,o)=>`<select id="${id}" class="sr" tabindex="-1" aria-hidden="true">${o}</select><div class="opts" role="group" data-for="${id}">${[...o.matchAll(/<option value="([^"]*)"\s*(selected)?[^>]*>([^<]*)</g)].map((x,i,all)=>`<button type="button" data-v="${x[1]}" aria-pressed="${x[2]?true:!i&&!all.some(y=>y[2])}" onclick="flSel('${id}',this.dataset.v)">${x[3]}</button>`).join('')}</div>`);
+const syncMenus=()=>document.querySelectorAll('.opts').forEach(g=>{const s=document.getElementById(g.dataset.for);[...g.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===s.value))});
+window.flSel=(id,v)=>{document.getElementById(id).value=v;syncMenus()};
 const dayNo=d=>`<span class="n"><b>${pd(d).getDate()}</b><span>${pd(d).toLocaleDateString('en-GB',{weekday:'short'})}</span></span>`;
 const inDays=d=>{const n=daysUntil(d);return n===0?'today':n===1?'tomorrow':n>1&&n<=7?`in ${n} days`:pd(d).toLocaleDateString('en-GB',{day:'numeric',month:'long'})};
 const apLine=a=>`<button class="ap" data-k="ap-${a.id}" onclick="apptModal('${a.id}')">${dayNo(a.date)}<span><strong>${esc(a.title)}</strong><small>${a.time?fmtTime(a.time):'All day'}, ${inDays(a.date)}${a.place?', '+esc(a.place):''}</small></span></button>`;
@@ -149,7 +153,7 @@ vToday=function(){
   <ul class="jobs bg-today-tasks" data-flip>${show.map(t=>vJob(t,td)).join('')}</ul>
   <div class="jobadd">${all.length>7?`<button class="lnk" onclick="tasksAll=!tasksAll;render()">${tasksAll?'Show fewer':'Show '+(all.length-7)+' more'}</button>`:''}
     <div class="add"><input id="nt" aria-label="Add a job" placeholder="Add a job" onkeydown="if(event.key==='Enter')addTask()" autocomplete="off" enterkeyhint="done">${micBtn('nt')}<button class="btn" onclick="addTask()">Add</button></div>
-    <details id="ndet"><summary>Choose a day, time or repeat</summary><p class="meta">Or just type it: “Bins tomorrow”, “Vitamins every day”, “Nursery on Friday at 9am”</p><div class="grid2"><div><label for="ntd">Day</label><input type="date" id="ntd" value="${td}"></div><div><label for="ntt">Time</label><input type="time" lang="en-GB" step="60" id="ntt"></div></div><label for="ntr">Repeat</label><select id="ntr">${Object.keys(REP).map(k=>`<option value="${k}">${REP[k]}</option>`).join('')}</select></details>
+    <details id="ndet"><summary>Day, time or repeat</summary><p class="meta">Or just type it: “Bins tomorrow”, “Vitamins every day”, “Nursery on Friday at 9am”</p><div class="grid2"><div><label for="ntd">Day</label><input type="date" id="ntd" value="${td}"></div><div><label for="ntt">Time</label><input type="time" lang="en-GB" step="60" id="ntt"></div></div><label for="ntr">Repeat</label>${pillMenus(`<select id="ntr">${Object.keys(REP).map(k=>`<option value="${k}">${REP[k]}</option>`).join('')}</select>`)}</details>
     ${all.some(t=>!t.rep&&t.done)?'<button class="a-del" onclick="clearDoneTasks()">Clear ticked</button>':''}</div></div>
   ${due?`<section class="band" data-k="pills"><h2>Still to take</h2>${vPills()}</section>`:''}
   <section class="pray bloom-home-faith" aria-label="Today's prayer and Bible verse">${svg(blossom(1,false),'-80 -90 160 180').replace('<svg','<svg class="sprig"')}<h2>Today’s prayer</h2><p>${esc(p[1])}</p><blockquote>${esc(v[1])}<cite>${esc(v[0])}, KJV</cite></blockquote></section>
@@ -249,7 +253,7 @@ window.flBreathe=(mins,from)=>{const c=document.createElement('div');c.id='calm'
 const FL={blossom:['#f9dde5','#f194b3','#c93a6b'],lavender:['#e6dff6','#b79ce6','#7a52c0'],sage:['#dbe9dc','#f6c3d2','#d5668a'],peach:['#fde0c8','#f7a27c','#d85a34'],midnight:['#2a1230','#e88bab','#a53a66'],'xmas-rose':['#f8dce0','#d9657d','#97213f'],'xmas-enchanted':['#dde9d9','#da5561','#9d2031'],'xmas-midnight':['#123b2c','#dc5464','#9c1f36']};
 vMore=function(){const cur=bloomThemeId(),card=t=>`<button type="button" class="bloom-theme-card" aria-pressed="${t.id===cur}" onclick="setBloomTheme('${t.id}')"><span style="background:${FL[t.id][0]};--p2:${FL[t.id][1]};--p3:${FL[t.id][2]}">${svg(blossom(1,false))}</span>${esc(t.label)}</button>`,T=Object.values(BLOOM_THEMES);
   return top('Make it yours','Your choice is saved on this phone.')+`<section class="pad"><div class="looks">${T.map(card).join('')}</div>${isXmasTheme()?`<div class="seg xmas-fx-toggle" role="group" aria-label="Falling snow"><button type="button" class="${xmasFxOn()?'on':''}" onclick="setXmasFx(true)">Falling snow</button><button type="button" class="${xmasFxOn()?'':'on'}" onclick="setXmasFx(false)">Calm</button></div>`:''}<h2 style="margin-top:1.8rem">Movement</h2><div class="seg" role="group" aria-label="Movement"><button type="button" class="${S.settings.motion!=='gentle'?'on':''}" onclick="flMotion('')">Lively</button><button type="button" class="${S.settings.motion==='gentle'?'on':''}" onclick="flMotion('gentle')">Gentle</button></div>${reduceMotion?'<p class="meta" style="margin-top:.6rem">Your phone has animations turned off, so My Day keeps still. Battery saver can do this too.</p>':''}</section>
-  <section class="sec">${lines([['settings','Settings','Name, text size, backup',null,'openSettings()'],['allnotes','All notes','',null,'MyDay11.notes()'],['routines','Routines','',null,"tab='lists';curList='routines';render();scrollTo(0,0)"]],null,'')}</section>`};
+  <section class="sec">${lines([['settings','Settings','Name, size, backup',null,'openSettings()'],['allnotes','All notes','',null,'MyDay11.notes()'],['routines','Routines','',null,"tab='lists';curList='routines';render();scrollTo(0,0)"]],null,'')}</section>`};
 
 /* ---------- add anything ---------- */
 const KIND={job:'Job',shop:'Shopping',cal:'Calendar',note:'Note'};let kind='job',picked=false;
