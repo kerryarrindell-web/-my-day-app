@@ -44,7 +44,7 @@ vToday=function(){
    :extra+base;
 };
 const originalRender=render;
-render=function(){originalRender();let fab=document.getElementById('md11-fab');if(tab==='today'){if(!fab){fab=document.createElement('button');fab.id='md11-fab';fab.textContent='＋ Quick Add';fab.onclick=()=>MyDay11.quick();document.body.appendChild(fab)}}else if(fab)fab.remove()};
+render=function(){originalRender();let fab=document.getElementById('md11-fab');if(tab==='today'){if(!fab){fab=document.createElement('button');fab.id='md11-fab';fab.textContent='＋';fab.setAttribute('aria-label','Quick Add');fab.onclick=()=>MyDay11.quick();document.body.appendChild(fab)}}else if(fab)fab.remove()};
 const originalSettings=openSettings;
 openSettings=function(){originalSettings();const modal=document.querySelector('#modal');if(!modal)return;const node=document.createElement('div');node.innerHTML=`<label>Daily KJV Bible verse</label><div class="seg"><button class="${S.settings.v11verse!==false?'on':''}" onclick="MyDay11.verseSetting(true)">Show</button><button class="${S.settings.v11verse===false?'on':''}" onclick="MyDay11.verseSetting(false)">Hide</button></div>`;modal.appendChild(node)};
 const originalBackup=backup;
@@ -63,7 +63,7 @@ window.MyDay11={
  else{render();toast(completing?'Note completed':'Note restored')}
  },
  priority(id){const task=S.tasks.find(t=>t.id===id);if(!task)return;const ids=priorityIds().filter(x=>x!==id);if(!priorityIds().includes(id)&&ids.length<3)ids.push(id);S.settings.v11PriorityIds=ids;save();render()},
- edit(id){noteModal(id)},notes(){tab='notes';render()},shopping(){tab='lists';curList='groc';render()},
+ edit(id){noteModal(id)},notes(){tab='more';render();const el=document.getElementById('more-notes');if(el)el.scrollIntoView()},shopping(){tab='lists';curList='groc';render()},
  quick(){openModal('<h2>✨ Quick Add</h2><div class="mbtns"><button class="btn" onclick="MyDay11.newNote()">📌 Sticky note</button><button class="btn alt" onclick="MyDay11.jump(\'today\',\'nt\')">✓ Task</button><button class="btn alt" onclick="MyDay11.jump(\'lists\',\'ni\')">🛒 Shopping item</button><button class="btn alt" onclick="MyDay11.jump(\'appts\')">📅 Appointment</button></div>')},
  jump(t,id){closeModal();tab=t;if(t==='lists')curList='groc';render();if(id)setTimeout(()=>document.getElementById(id)?.focus(),50)},
  copyVerse(){const [t,r]=verse();const v=`“${t}” — ${r} (KJV)`;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(v).then(()=>toast('Verse copied')).catch(()=>toast('Copy unavailable'));else toast('Copy unavailable')},

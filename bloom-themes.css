@@ -1,5 +1,4 @@
 /* My Day 2.0 Bloom — premium visual system (presentation only) */
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Figtree:wght@400;600;700;800&display=swap');
 
 :root{
   --font-display:'Fraunces',ui-serif,Georgia,serif;
@@ -484,3 +483,17 @@ body[data-theme="xmas-midnight"] .bg-calendar{
 body[data-theme="xmas-midnight"] .bg-day{background:rgba(255,255,255,.1)!important;border-color:rgba(231,196,122,.25)!important;color:#F5E5C7!important}
 body[data-theme="xmas-midnight"] .meta,body[data-theme="xmas-midnight"] .empty{color:#c9d4c0!important}
 body[data-theme="xmas-midnight"].dark #app .bg-calendar{background:linear-gradient(145deg,#151D1B,#2B4035)!important;color:#F5E5C7!important;border:1px solid rgba(231,196,122,.35)!important}
+
+/* Readable badge on the coloured prayer card (was white on near-white) */
+#app .bloom-home-faith .bloom-prayer-badge{background:rgba(255,255,255,.2)!important;color:#fff!important}
+/* Round tick buttons with a full-size tap area (generic pill padding had stretched them) */
+#app .row .chk,#app .bg-pill-row .chk{width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;border-radius:50%!important;position:relative}
+#app .row .chk:after{content:"";position:absolute;inset:-7px}
+/* Shorter Home welcome so today's jobs are on the first screen */
+body[data-section="today"] #app :is(.bg-home-hero,.xmas-greet){padding:16px 18px!important;margin:8px 0 10px!important}
+body[data-section="today"] #app :is(.bg-home-hero,.xmas-greet) p{display:none}
+body[data-section="today"] #app :is(.bg-home-hero,.xmas-greet) h2{margin:0 0 10px!important}
+#app button.a-cal,#app button.a-del{border:0}
+body[data-section="today"] #app .xmas-greet.bloom-floral:after{display:none}
+/* Round Quick Add: same place, no longer covers the words beside it */
+#md11-fab{width:54px!important;height:54px!important;padding:0!important;border-radius:50%!important;font-size:1.5rem!important;line-height:1!important}

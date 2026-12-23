@@ -535,3 +535,69 @@ test('Calm mode stops seasonal animation processing',async({page})=>{
  expect(after.baubles).toBe(0);
  expect(after.running).toBe(0);
 });
+
+/* —— xmas-017 regressions —— */
+const URL017='http://127.0.0.1:8080/';
+const seeded=(page,theme)=>page.addInitScript(th=>{if(!localStorage.getItem('myday-v1'))localStorage.setItem('myday-v1',JSON.stringify({settings:{theme:th,dark:false,size:'m'},lists:[{id:'groc',name:'Groceries',emoji:'🛒',items:[]}],tasks:[],appts:[],notes:[],xmasGifts:[]}))},theme);
+const inView=async loc=>{const b=await loc.boundingBox(),h=await loc.page().evaluate(()=>innerHeight);return !!b&&b.y>=0&&b.y+b.height<=h+1};
+
+for(const theme of ['blossom','xmas-rose','xmas-enchanted','xmas-midnight'])test(`pop-ups and messages open on screen: ${theme}`,async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.emulateMedia({reducedMotion:'reduce'});await seeded(page,theme);await page.goto(URL017);
+ await page.evaluate(()=>openSettings());expect(await inView(page.locator('#modal'))).toBe(true);
+ await page.evaluate(()=>{closeModal();apptModal()});expect(await inView(page.locator('#modal'))).toBe(true);
+ await page.evaluate(()=>{closeModal();toast('hello')});expect(await inView(page.locator('#toast'))).toBe(true);
+ await page.evaluate(()=>window.scrollTo(0,900));
+ await page.evaluate(()=>{fire('k1','Test','now',null,todayStr())});expect(await inView(page.locator('#banner'))).toBe(true);
+});
+
+test('Christmas tree is on screen, once a day, and leaves by itself',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.emulateMedia({reducedMotion:'no-preference'});await seeded(page,'xmas-rose');await page.goto(URL017);
+ expect(await inView(page.locator('.xo-tree'))).toBe(true);
+ expect(await inView(page.locator('.xmas-brand'))).toBe(true);
+ await expect(page.locator('#myday-opening')).toBeHidden({timeout:6000});
+ await page.reload();await expect(page.locator('#myday-opening')).toBeHidden({timeout:300});
+});
+
+test('a slow font server does not hold up the first screen',async({page})=>{
+ await page.route('**fonts.googleapis.com**',()=>{});
+ await seeded(page,'blossom');await page.goto(URL017,{waitUntil:'commit'});
+ await page.waitForFunction(()=>performance.getEntriesByName('first-contentful-paint').length>0,null,{timeout:3000});
+});
+
+test('entry boxes empty after saving',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await seeded(page,'blossom');await page.goto(URL017);
+ const go=async(set,sel,act)=>{await page.evaluate(set);await page.fill(sel,'Scarf');await page.evaluate(act);await expect(page.locator(sel)).toHaveValue('')};
+ await go("tab='more';render()",'#nn','addNote()');
+ await go("tab='lists';curList='groc';render()",'#nl','newListGo()');
+ await go("curList='xmasgifts';render()",'#xg-name','addGift()');
+ await go("tab='me';meSection='moments';render()",'#meMomentInput',"meAdd('moments')");
+ await go("meSection='wins';render()",'#meWinInput',"meAdd('littleWins')");
+ expect(await page.evaluate(()=>[S.notes.length,S.lists.length,S.xmasGifts.length])).toEqual([1,2,1]);
+});
+
+test('Clear ticked keeps today’s repeating tasks done, and undo restores the rest',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await seeded(page,'blossom');await page.goto(URL017);
+ const r=await page.evaluate(()=>{const d=todayStr();S.tasks=[{id:'v',t:'Vitamins',rep:'daily',date:'2026-01-01',time:'',doneOn:{[d]:1}},{id:'o',t:'Post',rep:'',date:d,time:'',done:true}];clearDoneTasks();const a=[S.tasks.length,isDone(S.tasks[0],d),isDone(S.tasks[0],addDays(d,1))];undo();return [...a,S.tasks.length]});
+ expect(r).toEqual([1,true,false,2]);
+});
+
+test('Christmas encouragement saves to notes; All notes and Routines are reachable',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.emulateMedia({reducedMotion:'reduce'});await seeded(page,'xmas-rose');await page.goto(URL017);
+ await page.locator('.moti').getByText('Save to Notes').click();
+ expect(await page.evaluate(()=>S.notes.length===1&&S.notes[0].text===xmasMotiText())).toBe(true);
+ await page.getByRole('button',{name:'All notes',exact:true}).click();
+ expect(await page.evaluate(()=>tab)).toBe('more');
+ await page.getByRole('button',{name:/Morning/}).click();
+ await page.getByRole('button',{name:'Tick Breakfast'}).click();
+ expect(await page.evaluate(()=>S.rlog[todayStr()].am2)).toBe(1);
+ expect(errors).toEqual([]);
+});
+
+test('today’s jobs are on the first screen',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});
+ for(const th of ['blossom','xmas-rose']){await page.goto(URL017);await page.evaluate(t=>{setBloomTheme(t);tab='today';render()},th);
+  expect((await page.locator('.bg-today-tasks').boundingBox()).y).toBeLessThan(500)}
+});

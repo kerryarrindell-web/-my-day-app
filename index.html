@@ -2,12 +2,12 @@
 <html lang="en-GB">
 <head>
   <link rel="stylesheet" href="my-day-v11.css?v=blossom-v7">
-  <link rel="stylesheet" href="bloom-themes.css?v=bloom-visual-5">
-  <link rel="stylesheet" href="bloom-christmas.css?v=xmas-8">
+  <link rel="stylesheet" href="bloom-themes.css?v=bloom-visual-6">
+  <link rel="stylesheet" href="bloom-christmas.css?v=xmas-9">
 <meta charset="utf-8">
 <title>My Day</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bloom-build-id" content="xmas-016">
+<meta name="bloom-build-id" content="xmas-017">
 <meta name="theme-color" content="#fdf6f0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,8 +15,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="alternate icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<!-- Fonts must never hold up the first screen on a weak signal: loaded as print, switched on when ready. -->
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--bg:#fdf6f0;--card:#fff;--ink:#3b2f3a;--mute:#8a7a86;--pri:#e0678a;--pri2:#fbe1ea;--sage:#6fb08f;--sage2:#e1f2e9;--line:#f0e3dc;--shadow:0 2px 10px rgba(120,70,90,.10);--inp:#fff;--tip:#fff8e6;--tipink:#7a6120}
 body.dark{--bg:#1d1719;--card:#2a2124;--ink:#f3e8ec;--mute:#b7a5ad;--pri:#f08aa8;--pri2:#43232d;--sage:#7cc4a0;--sage2:#21352b;--line:#3a2f33;--shadow:none;--inp:#241c1f;--tip:#3b3220;--tipink:#e8d29a}
@@ -194,6 +194,9 @@ body.noglass #modal{background:var(--bg)}
 #myday-opening[hidden]{display:none}
 #myday-opening.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
 #myday-opening video{height:100%;width:100%;object-fit:cover;display:block}
+#myday-opening video[hidden]{display:none}
+#myday-xmas-opening:not([hidden]){position:absolute;inset:0;display:grid;place-items:center}
+#myday-opening:not([hidden]) ~ #xmas-atmosphere *{animation-play-state:paused!important}
 #myday-opening .opening-skip{position:absolute;right:16px;top:max(16px,env(safe-area-inset-top));z-index:1;border:1px solid #e6c8d8;background:#ffffffcc;color:#79516c;border-radius:99px;padding:9px 15px;font:600 13px system-ui;cursor:pointer}
 @media(prefers-reduced-motion:reduce){#myday-opening{transition:none}}
 </style>
@@ -335,7 +338,7 @@ body[data-theme="xmas-midnight"] #app :is(.bloom-home-faith,.card.bloom-home-fai
 </head>
 <body data-size="m">
 <div id="myday-opening" aria-label="My Day opening animation">
-  <video id="myday-opening-video" autoplay muted playsinline preload="auto" aria-hidden="true"><source src="myday-opening.mp4" type="video/mp4"></video>
+  <video id="myday-opening-video" muted playsinline preload="none" aria-hidden="true" hidden></video>
   <div id="myday-xmas-opening" hidden>
     <div class="xmas-brand"><strong>My Day</strong><span>Christmas Edition</span></div>
     <div class="xmas-stage" aria-hidden="true">
@@ -351,7 +354,7 @@ body[data-theme="xmas-midnight"] #app :is(.bloom-home-faith,.card.bloom-home-fai
             <linearGradient id="xoNeedles" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#4a8a64"/><stop offset="55%" stop-color="#2b6144"/><stop offset="100%" stop-color="#1a3f2c"/>
             </linearGradient>
-            <radialGradient id="xoGlow" cx="50%" cy="35%" r="55%">
+            <radialGradient id="xoGlow" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stop-color="#E7C47A" stop-opacity=".65"/><stop offset="100%" stop-color="#E7C47A" stop-opacity="0"/>
             </radialGradient>
             <filter id="xoSoft"><feGaussianBlur stdDeviation="1.2"/></filter>
@@ -399,10 +402,13 @@ body[data-theme="xmas-midnight"] #app :is(.bloom-home-faith,.card.bloom-home-fai
    window.setTimeout(function(){splash.hidden=true},380);
  };
  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- if(reduce){splash.hidden=true;closed=true;try{video.pause()}catch(e){}return;}
+ /* Full opening once a day; later opens on the same day go straight to the app. */
+ var d=new Date(),today=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),seen=false;
+ try{seen=localStorage.getItem('myday-opening-day')===today;if(!seen&&!reduce)localStorage.setItem('myday-opening-day',today)}catch(e){}
+ if(reduce||seen){splash.hidden=true;closed=true;return;}
+ splash.addEventListener('click',window.dismissMyDayOpening);
  if(isXmas){
    splash.classList.add('xmas-open');
-   video.hidden=true;try{video.pause()}catch(e){}
    if(xmasEl)xmasEl.hidden=false;
    var snow=document.getElementById('xo-snow');
    if(snow&&!snow.childElementCount){
@@ -410,14 +416,18 @@ body[data-theme="xmas-midnight"] #app :is(.bloom-home-faith,.card.bloom-home-fai
        var flake=document.createElement('i');
        flake.style.left=(4+Math.random()*92)+'%';
        flake.style.animationDuration=(5.5+Math.random()*5)+'s';
-       flake.style.animationDelay=(Math.random()*2.5)+'s';
+       flake.style.animationDelay=(-Math.random()*6)+'s';
        flake.style.width=flake.style.height=(3+Math.random()*4)+'px';
        snow.appendChild(flake);
      }
    }
-   timer=window.setTimeout(window.dismissMyDayOpening,3200);
+   /* Count from when the tree is really on screen, with a fallback if painting never starts. */
+   timer=window.setTimeout(window.dismissMyDayOpening,5000);
+   requestAnimationFrame(function(){requestAnimationFrame(function(){if(closed)return;clearTimeout(timer);timer=window.setTimeout(window.dismissMyDayOpening,2600)})});
  }else{
    if(xmasEl)xmasEl.hidden=true;
+   video.hidden=false;video.src='myday-opening.mp4';
+   var play=video.play();if(play&&play.catch)play.catch(function(){});
    video.addEventListener('ended',window.dismissMyDayOpening,{once:true});
    video.addEventListener('error',window.dismissMyDayOpening,{once:true});
    timer=window.setTimeout(window.dismissMyDayOpening,4600);
@@ -644,7 +654,7 @@ function addTask(){
   const p=parseQuick(raw);
   const d=p.date||($('#ntd')&&$('#ntd').value)||todayStr(),tm=(($('#ntt')&&$('#ntt').value)||p.time||''),rep=p.rep||($('#ntr')&&$('#ntr').value)||'';
   const nid=uid();S.tasks.push({id:nid,t:p.t,done:false,doneOn:{},date:d,time:tm,rep});lastAdd=nid;save();$('#nt').value='';['ntd','ntt','ntr'].forEach(i=>{const e=$('#'+i);if(e)e.value=i==='ntd'?e.defaultValue:''});render();setTimeout(()=>{const e=$('#nt');if(e)e.focus()},0)}
-function clearDoneTasks(){snap();const td=todayStr();S.tasks=S.tasks.filter(t=>t.rep||!t.done);S.tasks.forEach(t=>{if(t.rep&&t.doneOn)delete t.doneOn[td]});save();render();toast('Cleared',true)}
+function clearDoneTasks(){snap();S.tasks=S.tasks.filter(t=>t.rep||!t.done);/* repeating tasks stay ticked for today */showDone=false;save();render();toast('Cleared',true)}
 function moveToday(id){const t=S.tasks.find(x=>x.id===id);if(t){t.date=todayStr();save();render();toast('Moved to today')}}
 
 /* ---------- list actions ---------- */
@@ -660,7 +670,7 @@ function addItem(){const el=$('#ni');if(!el)return;const v=el.value.trim();if(!v
   el.value='';render();setTimeout(()=>{const e=$('#ni');if(e){e.value='';e.focus()}},0)}
 function clearDoneItems(){snap();const l=curL();l.items=l.items.filter(i=>!i.done);save();render();toast('Removed ticked items',true)}
 function uncheckAll(){curL().items.forEach(i=>i.done=false);save();render()}
-function newListGo(){const v=$('#nl').value.trim();if(!v)return;const id=uid();S.lists.push({id,name:v,emoji:'📝',items:[]});curList=id;save();render()}
+function newListGo(){const v=$('#nl').value.trim();if(!v)return;const id=uid();S.lists.push({id,name:v,emoji:'📝',items:[]});curList=id;$('#nl').value='';save();render()}
 function delList(){if(curList==='groc'){toast('Groceries stays in My Day');confirmDel=false;return}if(S.lists.length<2)return;if(!confirmDel){confirmDel=true;render();return}snap();S.lists=S.lists.filter(x=>x.id!==curList);S.lists=ensureGroceries(S.lists);curList=(S.lists.find(x=>x.id!=='groc')||S.lists[0]).id;confirmDel=false;save();render();toast('List deleted',true)}
 function renameList(){const l=curL();openModal(`<h2>Rename list</h2><form onsubmit="doRename(event)"><input id="mrn" value="${esc(l.name)}" required><div class="mbtns"><button class="btn">Save</button><button type="button" class="btn alt" onclick="closeModal()">Cancel</button></div></form>`)}
 function doRename(e){e.preventDefault();const v=$('#mrn').value.trim();if(v){curL().name=v;save();closeModal();render()}}
@@ -793,13 +803,14 @@ const Y=[
 const o=[];for(let i=0;i<16;i++)o.push(['💛',L[i]],['🍼',B[i]],['🌿',Y[i]]);return o})();
 function motiToday(){const d=new Date(),day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);return MOTI[(day+motiOff)%MOTI.length]}
 function motiNext(){motiOff++;render()}
-function motiSave(){const m=motiToday();S.notes.unshift({id:uid(),text:m[1],color:'#ffd1dc',pin:false,img:''});save();toast('Saved to Notes')}
+function xmasMotiText(){return XMAS_MOTI[((Math.floor(Date.parse(todayStr()+'T00:00:00Z')/864e5)+motiOff)%XMAS_MOTI.length+XMAS_MOTI.length)%XMAS_MOTI.length]}
+function motiSave(){const text=isXmasTheme()?xmasMotiText():motiToday()[1];S.notes.unshift({id:uid(),text,color:'#ffd1dc',pin:false,img:''});save();toast('Saved to Notes')}
 function motiCard(){
   if(S.settings.moti===false)return '';
   if(isXmasTheme()){
-    const msg=XMAS_MOTI[((Math.floor(Date.parse(todayStr()+'T00:00:00Z')/864e5)+motiOff)%XMAS_MOTI.length+XMAS_MOTI.length)%XMAS_MOTI.length];
+    const msg=xmasMotiText();
     return `<div class="card moti bg-baby-tip"><div class="meta" style="font-weight:800">🎄 Christmas encouragement</div><div class="mq">${esc(msg)}</div>
-    <div class="acts"><button class="a-cal" onclick="motiNext()">Another one</button><button class="a-cal" onclick="S.notes.unshift({id:uid(),text:msg,color:'#fff3a8',pin:true,img:''});save();toast('Saved to Notes')">Save to Notes</button></div></div>`;
+    <div class="acts"><button class="a-cal" onclick="motiNext()">Another one</button><button class="a-cal" onclick="motiSave()">Save to Notes</button></div></div>`;
   }
   const m=motiToday(),label=m[0]==='💛'?'A little encouragement':m[0]==='🍼'?'Baby tip':'Look after you';
   return `<div class="card moti bg-baby-tip"><div class="meta" style="font-weight:800">${m[0]} ${label}</div><div class="mq">${esc(m[1])}</div>
@@ -867,7 +878,7 @@ function icsAppt(id){const a=S.appts.find(x=>x.id===id);if(a&&!download((a.title
 function readImg(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const M=720,k=Math.min(1,M/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.6))};im.onerror=()=>toast('Couldn’t read that photo');im.src=r.result};r.onerror=()=>toast('Couldn’t read that photo');r.readAsDataURL(file)}
 function pickPhoto(inp){const f=inp.files&&inp.files[0];if(!f)return;readImg(f,d=>{pendingImg=d;render();toast('Photo attached')})}
 function pickEditPhoto(inp){const f=inp.files&&inp.files[0];if(!f)return;readImg(f,d=>{editImg=safeNoteImg(d);$('#mnimg').innerHTML=noteImgHtml(editImg).replace('border-radius:8px','border-radius:12px')})}
-function addNote(){const v=$('#nn').value.trim();if(!v&&!pendingImg)return;S.notes.unshift({id:uid(),text:v,color:safeNoteColor(noteColor),pin:false,img:safeNoteImg(pendingImg)});pendingImg='';save();render()}
+function addNote(){const v=$('#nn').value.trim();if(!v&&!pendingImg)return;S.notes.unshift({id:uid(),text:v,color:safeNoteColor(noteColor),pin:false,img:safeNoteImg(pendingImg)});pendingImg='';$('#nn').value='';save();render()}
 function noteModal(id){const n=S.notes.find(x=>x.id===id);if(!n)return;editImg=n.img||'';
   openModal(`<h2>Edit note</h2><form onsubmit="saveNote(event,'${n.id}')"><textarea id="mnt" rows="6">${esc(n.text)}</textarea>
   <div id="mnimg">${safeNoteImg(editImg)?`<img src="${safeNoteImg(editImg)}" style="width:100%;border-radius:12px;margin-top:8px" alt="">`:''}</div>
@@ -912,7 +923,7 @@ function openSettings(){
   <label>Daily boost on Today</label><div class="seg"><button type="button" class="${s.moti!==false?'on':''}" onclick="setSetting('moti',true)">Show</button><button type="button" class="${s.moti===false?'on':''}" onclick="setSetting('moti',false)">Hide</button></div>
   <label>Celebrations when I tick things off</label><div class="seg"><button type="button" class="${s.cheer!==false?'on':''}" onclick="setSetting('cheer',true)">On</button><button type="button" class="${s.cheer===false?'on':''}" onclick="setSetting('cheer',false)">Off</button></div>
   <label>Glass effects</label><div class="seg"><button type="button" class="${s.glass!==false?'on':''}" onclick="setSetting('glass',true)">Full</button><button type="button" class="${s.glass===false?'on':''}" onclick="setSetting('glass',false)">Simple (faster)</button></div>
-  <label>Light or dark</label><div class="seg"><button type="button" class="${!s.dark?'on':''}" onclick="event.stopPropagation();setSetting('dark',false)">Light</button><button type="button" class="${s.dark?'on':''}" onclick="event.stopPropagation();setSetting('dark',true)">Dark</button></div><p class="meta" style="margin:8px 0 0">Dark uses Midnight Plum with soft LED. All five themes live under More.</p>
+  <label>Light or dark</label><div class="seg"><button type="button" class="${!s.dark?'on':''}" onclick="event.stopPropagation();setSetting('dark',false)">Light</button><button type="button" class="${s.dark?'on':''}" onclick="event.stopPropagation();setSetting('dark',true)">Dark</button></div><p class="meta" style="margin:8px 0 0">Dark uses Midnight Plum with soft LED. All themes live under More.</p>
   <label>My Google Calendar link</label><input id="cal" value="${esc(s.cal)}" onchange="S.settings.cal=/^https?:/i.test(this.value.trim())?this.value.trim():'https://calendar.google.com/';save();render()">
   <label>Baby tracker link (adds a button on Today)</label><input id="bu" value="${esc(s.babyUrl||'')}" placeholder="https://…" onchange="S.settings.babyUrl=/^https?:/i.test(this.value.trim())?this.value.trim():'';save();render()">
   <label>Alerts</label>${'Notification' in window&&perm!=='denied'?`<button class="btn ${s.notify&&perm==='granted'?'sage':'alt'}" onclick="enableNotify()">${s.notify&&perm==='granted'?'✓ Phone alerts are on':'Turn on phone alerts'}</button>`:'<div class="meta">Phone alerts aren’t available here. You’ll still get a banner when the app is open.</div>'}
@@ -1006,9 +1017,7 @@ function bloomJourney(){
   const day=todayStr(),energy=(S.bloomEnergy||{})[day];
   const options=[['energetic','Energetic'],['okay','Doing okay'],['tired','Tired'],['overwhelmed','Overwhelmed']];
   const advice={energetic:'Make room for something you enjoy, too.',okay:'One thing at a time is enough.',tired:'Consider moving optional chores to another day.',overwhelmed:'Choose one small optional task, or rest. Keep essential care and appointments as planned.'};
-  const items=[...tasksFor(day).filter(t=>!isDone(t,day)).map(t=>({title:t.t||t.title||'Task',time:t.time||'',kind:'Task'})),...S.appts.filter(a=>a.date===day&&!a.done).map(a=>({title:a.title,time:a.time||'',kind:'Appointment'}))];
-  items.sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99'));
-  return '<section class="card bloom-journey"><h2>🌸 How are you feeling?</h2><div class="acts">'+options.map(([v,l])=>'<button class="btn alt" aria-pressed="'+(energy===v)+'" onclick="bloomEnergy(\''+v+'\')">'+l+'</button>').join('')+'</div><p class="meta">'+esc(advice[energy]||'Choose how today feels. Your plans stay unchanged.')+'</p><h2>Today’s journey</h2>'+ (items.map(x=>'<div class="bg-upcoming-item"><strong>'+esc(x.title)+'</strong><span>'+esc(x.time?fmtTime(x.time):'Anytime')+' · '+x.kind+'</span></div>').join('')||'<p class="meta">Nothing planned yet. Enjoy a little breathing room.</p>')+'<p class="meta">Medication reminders remain in their dedicated card.</p></section>';
+  return '<section class="card bloom-journey"><h2>🌸 How are you feeling?</h2><div class="acts">'+options.map(([v,l])=>'<button class="btn alt" aria-pressed="'+(energy===v)+'" onclick="bloomEnergy(\''+v+'\')">'+l+'</button>').join('')+'</div><p class="meta">'+esc(advice[energy]||'Choose how today feels. Your plans stay unchanged.')+'</p></section>';
 }
 function homeStickyCard(){
   const notes=(S.notes||[]).slice().sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
@@ -1027,12 +1036,9 @@ function vToday(){
   const todays=S.appts.filter(a=>a.date===td).sort(byTime);
   const row=t=>`<div class="row ${isDone(t,td)?'done':''}" data-sw="t:${t.id}:${td}"><button class="chk" data-pop="${t.id}" onclick="toggleTask('${t.id}','${td}')" aria-label="Tick ${esc(t.t)}">${isDone(t,td)?'✓':''}</button><div class="txt" onclick="taskModal('${t.id}')">${esc(t.t)}${t.time?` <span class="meta">· ${fmtTime(t.time)}</span>`:''}${t.rep?` <span class="meta">· 🔁 ${REP[t.rep]}</span>`:''}${!t.rep&&t.date<td&&!t.done?' <span class="badge soon">Earlier</span>':''}</div>${!t.rep&&t.date<td&&!t.done?`<button class="x" style="font-size:.85em;color:var(--pri);opacity:1;font-weight:800" onclick="moveToday('${t.id}')">Today</button>`:''}</div>`;
   const askNotify=('Notification' in window&&Notification.permission==='default'&&!S.settings.askedN)?`<div class="card" style="background:var(--pri2)"><b>🔔 Want alerts when something is due?</b><div class="meta" style="margin:4px 0 10px">Alerts may appear while My Day is open. Background delivery is not guaranteed.</div><div class="acts"><button class="btn" onclick="S.settings.askedN=1;enableNotify()" style="font-size:.9em">Turn on alerts</button><button class="btn alt" onclick="S.settings.askedN=1;save();render()" style="font-size:.9em">Not now</button></div></div>`:'';
-  return (isXmasTheme()?xmasHomeHero()+xmasCountdownCard():`<section class="bg-home-hero bg-led bloom-floral"><span>✦ MY DAY · BLOOM</span><h2>One beautiful step at a time</h2><p>Make room for what matters — and a little time for yourself.</p><button onclick="tab='me';render()">Open Me Time ♡</button></section>`)+bloomHomeFaithCard()+bloomJourney()+bloomInbox()+motiCard()+`
-  <div class="card bg-coming-up"><h2>📅 Coming up</h2>
-    ${upcoming().slice(0,4).map(a=>`<button class="bg-upcoming-item" onclick="apptModal('${a.id}')"><strong>${esc(a.title)} ${when(a.date)}</strong><span>${fmtDate(a.date)} · ${a.time?fmtTime(a.time):'All day'}</span></button>`).join('')||'<div class="empty">Nothing coming up yet. 🌸</div>'}
-    <button class="a-cal" onclick="tab='appts';render()">View calendar</button>
-  </div>
-  ${pillCard()}
+  const hasPills=(S.pills||[]).length>0;
+  /* Today's jobs first; the gentle cards follow. */
+  return (isXmasTheme()?xmasHomeHero()+xmasCountdownCard():`<section class="bg-home-hero bg-led bloom-floral"><span>✦ MY DAY · BLOOM</span><h2>One beautiful step at a time</h2><p>Make room for what matters — and a little time for yourself.</p><button onclick="tab='me';render()">Open Me Time ♡</button></section>`)+`
   <div class="card bg-today-tasks"><h2>✅ Things to do today ${tasks.length?`<span class="badge">${done.length}/${tasks.length}</span>`:''}</h2>
     ${winsLine()}
     ${open.length?open.map(row).join(''):tasks.length?'<div class="empty">All done for today. Well done! 🎉</div>':'<div class="empty">All clear. Add something below.</div>'}
@@ -1043,6 +1049,12 @@ function vToday(){
       <label>Repeat</label><select id="ntr">${Object.keys(REP).map(k=>`<option value="${k}">${REP[k]}</option>`).join('')}</select></details>
     ${done.length?`<div class="acts"><button class="a-del" onclick="showDone=!showDone;render()">${showDone?'Hide':'Show'} ticked (${done.length})</button><button class="a-del" onclick="clearDoneTasks()">Clear ticked</button></div>${showDone?done.map(row).join(''):''}`:''}
   </div>
+  <div class="card bg-coming-up"><h2>📅 Coming up</h2>
+    ${upcoming().slice(0,4).map(a=>`<button class="bg-upcoming-item" onclick="apptModal('${a.id}')"><strong>${esc(a.title)} ${when(a.date)}</strong><span>${fmtDate(a.date)} · ${a.time?fmtTime(a.time):'All day'}</span></button>`).join('')||'<div class="empty">Nothing coming up yet. 🌸</div>'}
+    <button class="a-cal" onclick="tab='appts';render()">View calendar</button>
+  </div>
+  ${hasPills?pillCard():''}
+`+bloomHomeFaithCard()+bloomJourney()+motiCard()+bloomInbox()+(hasPills?'':pillCard())+`
   ${safeWebLink(S.settings.babyUrl)?`<div class="card"><a class="btn" style="display:block;text-align:center;text-decoration:none" href="${esc(safeWebLink(S.settings.babyUrl))}" target="_blank" rel="noopener">👶 Open baby tracker</a></div>`:''}
 `}
 
@@ -1052,7 +1064,7 @@ function addGift(){
   const t=safeGiftText($('#xg-name')&&$('#xg-name').value,120).trim();
   const recip=safeGiftText($('#xg-for')&&$('#xg-for').value,80).trim();
   const cost=safeGiftText($('#xg-cost')&&$('#xg-cost').value,24).trim();
-  if(!t)return;S.xmasGifts=S.xmasGifts||[];S.xmasGifts.unshift({id:uid(),t,for:recip,cost,done:false});save();render()
+  if(!t)return;S.xmasGifts=S.xmasGifts||[];S.xmasGifts.unshift({id:uid(),t,for:recip,cost,done:false});['#xg-name','#xg-for','#xg-cost'].forEach(q=>{const e=$(q);if(e)e.value=''});save();render()
 }
 function toggleGift(id){const g=(S.xmasGifts||[]).find(x=>x.id===id);if(!g)return;g.done=!g.done;save();render()}
 function delGift(id){snap();S.xmasGifts=(S.xmasGifts||[]).filter(x=>x.id!==id);save();render();toast('Gift removed',true)}
@@ -1146,7 +1158,7 @@ function meToday(){S.meTime=S.meTime||{};return S.meTime[todayStr()]||{mood:'',d
 function meWrite(item){S.meTime=S.meTime||{};S.meTime[todayStr()]=item;save()}
 function meUpdate(field,value){const m=Object.assign({mood:'',done:[],reflection:'',moments:[],littleWins:[]},meToday());if(field==='toggle'){const set=new Set(m.done);set.has(value)?set.delete(value):set.add(value);m.done=[...set]}else m[field]=value;meWrite(m);if(field!=='reflection')render()}
 function meNavigate(section){meSection=section;render()}
-function meAdd(kind){const el=document.getElementById(kind==='moments'?'meMomentInput':'meWinInput');if(!el)return;const value=el.value.trim().slice(0,240);if(!value)return;const m=meToday();const field=kind==='moments'?'moments':'littleWins';m[field]=Array.isArray(m[field])?m[field]:[];m[field].unshift({id:uid(),text:value,at:new Date().toISOString()});meWrite(m);if(kind==='littleWins')meCelebrate();render()}
+function meAdd(kind){const el=document.getElementById(kind==='moments'?'meMomentInput':'meWinInput');if(!el)return;const value=el.value.trim().slice(0,240);if(!value)return;const m=meToday();const field=kind==='moments'?'moments':'littleWins';m[field]=Array.isArray(m[field])?m[field]:[];m[field].unshift({id:uid(),text:value,at:new Date().toISOString()});el.value='';meWrite(m);if(kind==='littleWins')meCelebrate();render()}
 function meTemplate(cat,index){const label=ME_TEMPLATES[cat]&&ME_TEMPLATES[cat][index];if(!label)return;const m=meToday();m.littleWins=Array.isArray(m.littleWins)?m.littleWins:[];if(m.littleWins.some(w=>w.text===label)){toast('Already celebrated today 🌸');return}m.littleWins.unshift({id:uid(),text:label,at:new Date().toISOString()});meWrite(m);meCelebrate();render()}
 function meDelete(kind,id){const m=meToday(),field=kind==='moments'?'moments':'littleWins';m[field]=(m[field]||[]).filter(x=>x.id!==id);meWrite(m);render()}
 function meCelebrate(){celebrate('one');if(!reduceMotion){const f=document.createElement('span');f.className='md131-flower';f.textContent='🌸 ✨ 🌷';f.style.left=Math.max(15,Math.min(innerWidth-160,lastClick.x-55))+'px';f.style.top=Math.max(80,lastClick.y-35)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1150)}}
@@ -1226,7 +1238,7 @@ function christmasCountdown(day){
   const xmas=new Date(y,11,25);const start=new Date(y,d.getMonth(),d.getDate());
   const diff=Math.round((xmas-start)/864e5);
   if(diff===0)return {n:'★',title:'Merry Christmas',sub:'Today is Christmas Day — rest in the joy of it.'};
-  if(diff>0)return {n:String(diff),title:diff===1?'1 day until Christmas':diff+' days until Christmas',sub:'A gentle countdown on this phone’s local date.'};
+  if(diff>0)return {n:String(diff),title:diff===1?'1 day until Christmas':diff+' days until Christmas',sub:'Nearly time for cosy moments.'};
   const next=new Date(y+1,11,25);const after=Math.round((next-start)/864e5);
   return {n:String(after),title:'Christmas memories linger',sub:after+' days until next Christmas — keep the warmth close.'};
 }
@@ -1276,12 +1288,12 @@ function clearXmasFxNodes(){
 function ensureXmasSnow(){
   const host=document.getElementById('xa-snow');if(!host)return;
   if(!host.childElementCount){
-    for(let i=0;i<28;i++){
+    for(let i=0;i<12;i++){
       const el=document.createElement('span');
       el.className='xa-flake'+(i%3===0?' f3':i%2===0?' f2':'');
       el.style.left=(2+Math.random()*96)+'%';
       el.style.animationDuration=(8+Math.random()*8)+'s';
-      el.style.animationDelay=(Math.random()*7)+'s';
+      el.style.animationDelay=(-Math.random()*14)+'s';
       host.appendChild(el);
     }
   }
@@ -1298,7 +1310,7 @@ function ensureXmasSnow(){
   }
   const stars=document.getElementById('xa-stars');
   if(stars&&!stars.childElementCount){
-    for(let i=0;i<12;i++){
+    for(let i=0;i<6;i++){
       const el=document.createElement('span');
       el.className='xa-star';
       el.style.left=(6+Math.random()*88)+'%';
@@ -1373,7 +1385,7 @@ function vMore(){
       <button type="button" class="bloom-more-tile" style="background:linear-gradient(145deg,#7658ac,#a64e82)" onclick="document.getElementById('more-notes')?.scrollIntoView({behavior:'smooth'})">📌 Notes<small>Sticky thoughts</small></button>
     </div></section>`+
     `<div id="more-notes">${vNotes()}</div>`+
-    (typeof vRoutines==='function'?vRoutines():'')+
+    rtCard()+
     (typeof pillsCard==='function'?pillsCard():'');
 }
 
@@ -1474,6 +1486,6 @@ let lastDay=todayStr();setInterval(()=>{tick();if(todayStr()!==lastDay){lastDay=
 render();tick();
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 </script> 
-  <script src="my-day-v11.js?v=blossom-v7"></script>
+  <script src="my-day-v11.js?v=blossom-v8"></script>
 </body>
 </html>
