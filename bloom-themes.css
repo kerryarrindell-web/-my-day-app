@@ -75,7 +75,7 @@ body[data-theme] .bg-home-hero,body[data-theme] .bg-verse,body[data-theme] .bg-s
 }
 body[data-theme] .bg-home-hero h2,body[data-theme] .bg-verse h2,body[data-theme] .bg-home-hero p,body[data-theme] .bg-verse blockquote{color:#fff!important}
 body[data-theme] .bloom-journey{background:var(--accent-grad)!important;border-radius:24px!important}
-body[data-theme] .bloom-inbox{background:color-mix(in srgb,var(--pri) 10%,var(--card))!important}
+body[data-theme] .bloom-inbox{background:color-mix(in srgb,var(--pri2) 62%,var(--card))!important}
 body[data-theme] .bloom-daily-prayer{
   background:var(--accent-grad)!important;border:1px solid color-mix(in srgb,var(--pri) 25%,var(--line))!important;
   border-radius:22px!important;padding:20px!important;line-height:1.7;
@@ -539,3 +539,39 @@ body[data-section="today"] #app .bloom-home-faith p{margin:0;font-size:.94em;lin
 body[data-section="today"] #app .bloom-home-faith .bloom-home-verse{margin:10px 0 0!important;padding:8px 12px!important}
 body[data-section="today"] #app .bloom-home-faith .bloom-home-verse p{font-size:.88em}
 body[data-section="today"] #app .bloom-home-faith cite{font-size:.76em}
+
+/* ===== xmas-018 tidy: same compact shape on every tab, fewer colours per theme ===== */
+body[data-theme][data-section]{padding-bottom:0!important}
+body[data-theme][data-section]:not([data-section="today"]) #app{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}
+#app .xmas-rail{height:42px;margin-bottom:8px}
+body{--ban:linear-gradient(130deg,#80507d,#9a598b 52%,#b96b9e)}
+body:is([data-theme="lavender"],[data-theme="sage"],[data-theme="peach"]){--ban:linear-gradient(130deg,color-mix(in srgb,var(--hero-a) 70%,#000),color-mix(in srgb,var(--hero-a) 86%,#000))}
+body[data-theme="xmas-rose"]{--ban:linear-gradient(130deg,#943C54,#b85a72)}
+body[data-theme="xmas-enchanted"]{--ban:linear-gradient(130deg,#214F3C,#3a6e52)}
+body[data-theme="midnight"]{--ban:linear-gradient(135deg,var(--hero-a),var(--hero-b))}
+body[data-theme="xmas-midnight"]{--ban:linear-gradient(130deg,#2B4035,#38282D)}
+body[data-theme] #app#app .bg-section-hero{background:var(--ban)!important;border:1.5px solid color-mix(in srgb,#fff 34%,transparent)!important;border-radius:20px;padding:12px 18px!important;margin:4px 0 10px!important}
+#app#app .bg-section-hero h2{margin:0!important;font-size:1.25rem!important}
+body:is([data-theme="lavender"],[data-theme="sage"],[data-theme="peach"]) #app#app :is(.bg-home-hero,.bg-verse){background:var(--ban)!important;border-color:color-mix(in srgb,#fff 34%,transparent)!important}
+body[data-theme] #app#app .md131-panel:not(.green){background:var(--ban)!important}
+/* Light themes: plain, main-colour tint, or leaf-colour tint. Nothing else. */
+body[data-theme]:not(.dark) #app#app .card:not(.bg-verse):not(.md131-panel):not(.bg-calendar){background:var(--card)!important;border:1.5px solid color-mix(in srgb,var(--pri) 20%,var(--line))!important;--md-card-heading:color-mix(in srgb,var(--pri) 62%,var(--ink))!important}
+body[data-theme]:not(.dark) #app#app#app .card:is(.home-notes,.bg-coming-up,.bg-pills,.check-in,.bg-list-overview){background:color-mix(in srgb,var(--pri2) 62%,var(--card))!important}
+body[data-theme]:not(.dark) #app#app#app .card:is(.bg-today-tasks,.bg-active-list,.bg-baby-tip,.rt-card){background:color-mix(in srgb,var(--sage2) 80%,var(--card))!important;border-color:color-mix(in srgb,var(--sage) 38%,var(--line))!important;--md-card-heading:color-mix(in srgb,var(--sage) 45%,var(--ink))!important}
+body[data-theme]:not(.dark) #app#app .card:not(.bg-verse):not(.md131-panel):not(.bg-calendar) h2{color:var(--md-card-heading)!important}
+#app .card.bg-active-list>h2{display:none}
+#app>.card,#app>#more-notes>.card{margin:10px 0;padding:14px}
+.check-in .md131-moods{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+#app .check-in .md131-mood{font-size:.76em;font-weight:700;min-height:60px;border-radius:14px!important;padding:7px 4px!important;gap:2px;background:var(--card)}
+#app .check-in .md131-mood.selected,#app .check-in .md131-need.selected{border:2px solid var(--pri);background:var(--pri2)}
+.check-in h3{margin:14px 0 6px;font-size:.95em}.check-in .meta{margin:0}.check-in details{margin-top:10px;font-size:.88em}.check-in details a{color:var(--pri);font-weight:800}
+#app .check-in .md131-need{border-radius:14px!important}
+.cat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cat-tile{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 10px;text-align:left;font-weight:700;font-size:.84em;line-height:1.2;border:1.5px solid color-mix(in srgb,var(--pri) 20%,var(--line));background:var(--card);color:var(--ink)}
+#app .card .cat-tile{border-radius:14px!important;padding:8px 10px!important}
+.cat-tile[aria-expanded=true]{background:var(--pri2);border-color:var(--pri)}
+.cat-items{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 8px}
+.bloom-swatch:nth-child(n+4){display:none}
+#app .xmas-fx-toggle{flex-direction:column;align-items:stretch}#app .xmas-fx-toggle .seg button{min-height:46px;white-space:nowrap}
+body.dark[data-theme] #app#app .card:not(.bg-verse):not(.md131-panel):not(.bg-calendar){background:var(--card)!important}
+.home-tile{padding:10px;column-gap:8px}.home-tile>span{font-size:1.2em}

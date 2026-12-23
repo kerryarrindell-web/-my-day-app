@@ -7,8 +7,8 @@ test('mobile home and faith navigation render without runtime errors',async({pag
  await openTile(page,'feel');
  await expect(page.locator('#app')).toContainText('How are you feeling?');
  await page.evaluate(()=>{tab='me';render()});
- await expect(page.getByText('My faith & prayers',{exact:true})).toBeVisible();
- await page.getByText('My faith & prayers',{exact:true}).click();
+ await expect(page.getByText('My faith',{exact:true})).toBeVisible();
+ await page.getByText('My faith',{exact:true}).click();
  await expect(page.locator('.bloom-daily-prayer')).toContainText('Amen.');
  await expect(page.locator('#bloom-prayer')).toHaveCount(0);
  await page.reload();
@@ -323,6 +323,7 @@ test('eight themes persist including Christmas Seasonal Collection',async({page}
  await page.evaluate(()=>{const s=document.getElementById('myday-opening');if(s)s.hidden=true});
  await expect(page.locator('body')).toHaveAttribute('data-theme','xmas-midnight');
  await page.evaluate(()=>{tab='more';render()});
+ await page.evaluate(()=>{themesOpen=true;render()});
  await expect(page.getByText(/Seasonal Collection/)).toBeVisible();
 });
 
@@ -641,4 +642,57 @@ test('today’s jobs are on the first screen',async({page})=>{
  await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});
  for(const th of ['blossom','xmas-rose']){await page.goto(URL017);await page.evaluate(t=>{setBloomTheme(t);tab='today';render()},th);
   expect((await page.locator('.bg-today-tasks').boundingBox()).y).toBeLessThan(500)}
+});
+
+/* —— xmas-018 tidy —— */
+test('one check-in is shared by Home and Me Time, and older answers still show',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await seeded(page,'blossom');await page.goto(URL017);
+ await page.evaluate(()=>{S.bloomEnergy={[todayStr()]:'okay',[addDays(todayStr(),-1)]:'tired'};save()});
+ await openTile(page,'feel');await expect(page.getByRole('button',{name:'Calm',exact:true})).toHaveAttribute('aria-pressed','true');
+ await page.getByRole('button',{name:'Low',exact:true}).click();
+ await expect(page.locator('.check-in')).toContainText('Help is here');
+ await page.evaluate(()=>{tab='me';meSection='home';render()});
+ await expect(page.getByRole('button',{name:'Low',exact:true})).toHaveAttribute('aria-pressed','true');
+ await page.reload();
+ expect(await page.evaluate(()=>[moodFor(todayStr()),moodFor(addDays(todayStr(),-1)),S.bloomEnergy[todayStr()]])).toEqual(['Low','Tired','okay']);
+});
+
+test('Me Time tiles all work and keep what she writes',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.emulateMedia({reducedMotion:'reduce'});await seeded(page,'xmas-rose');await page.goto(URL017);
+ await page.evaluate(()=>{tab='me';render()});
+ await page.click('#tile-breathe');await page.getByRole('button',{name:'3 min'}).click();await expect(page.locator('#bloom-timer-clock')).toContainText(/2:5|3:00/);
+ await page.click('#tile-care');await page.getByText('Drink some water').click();await expect(page.locator('#tile-care')).toContainText('1 of 3');
+ await page.click('#tile-good');await page.fill('#meReflection','A warm cuppa');await page.click('#tile-good');await expect(page.locator('#tile-good')).toContainText('Written today');
+ for(const id of ['journal','faith','moments','wins','garden','play']){await page.click('#tile-'+id);expect(await page.evaluate(()=>meSection)).toBe(id);await page.getByText('← Back to Me Time').click()}
+ await page.reload();expect(await page.evaluate(()=>meToday().reflection)).toBe('A warm cuppa');
+ expect(errors).toEqual([]);
+});
+
+test('themes fold away, stay open while trying them, and every tab is compact',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});await seeded(page,'xmas-rose');await page.goto(URL017);
+ await page.evaluate(()=>{tab='more';render()});await expect(page.locator('.bloom-theme-card')).toHaveCount(0);
+ await page.click('#tile-theme');await expect(page.locator('.bloom-theme-card')).toHaveCount(8);
+ await page.getByRole('option',{name:/Sage Garden/}).click();await expect(page.locator('.bloom-theme-card')).toHaveCount(8);await expect(page.locator('#tile-theme')).toContainText('Sage Garden');
+ const max={appts:2,me:1.7,lists:1.9,more:1.4};
+ for(const th of ['blossom','xmas-rose'])for(const t in max){await page.evaluate(([a,b])=>{setBloomTheme(a);themesOpen=false;meOpen=null;openCat=null;tab=b;render()},[th,t]);
+  expect(await page.evaluate(()=>document.body.scrollHeight/844),th+' '+t).toBeLessThan(max[t]);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390)}
+});
+
+test('quick-add categories still add and remove shopping',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await seeded(page,'blossom');await page.goto(URL017);
+ await page.evaluate(()=>{tab='lists';curList='groc';render()});await expect(page.locator('.cat-tile')).toHaveCount(12);
+ await page.getByRole('button',{name:/Bakery/}).click();await page.locator('.cat-items').getByText('Bread',{exact:true}).click();
+ expect(await page.evaluate(()=>S.lists[0].items.map(i=>i.t))).toEqual(['Bread']);
+ await page.locator('.cat-items').getByText('✓ Bread',{exact:true}).click();expect(await page.evaluate(()=>S.lists[0].items.length)).toBe(0);
+});
+
+test('tile labels fit and light-theme cards keep to three surfaces',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});await seeded(page,'blossom');await page.goto(URL017);
+ for(const t of ['today','me','more']){await page.evaluate(x=>{tab=x;render()},t);
+  expect(await page.locator('.home-tile b,.home-tile small').evaluateAll(e=>e.filter(x=>x.scrollWidth>x.clientWidth+1||(x.tagName==='B'&&x.getClientRects()[0].height>24)).map(x=>x.textContent)),t).toEqual([])}
+ for(const th of ['blossom','lavender','sage','peach','xmas-rose','xmas-enchanted']){
+  const n=await page.evaluate(x=>{setBloomTheme(x);const c=new Set();for(const t of ['today','appts','me','lists','more']){tab=t;render();document.querySelectorAll('#app .card:not(.bg-verse):not(.bg-calendar)').forEach(e=>c.add(getComputedStyle(e).backgroundColor+getComputedStyle(e).backgroundImage))}return c.size},th);
+  expect(n,th).toBeLessThanOrEqual(3)}
 });

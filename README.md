@@ -30,9 +30,9 @@ python3 -m http.server 8080 --bind 127.0.0.1
 # open http://127.0.0.1:8080/
 ```
 
-Or any static file server. A service worker caches the shell for offline use (`sw.js` cache `017`).
+Or any static file server. A service worker caches the shell for offline use (`sw.js` cache `018`).
 
-**Production freeze:** Christmas Edition `xmas-016` on GitHub Pages. `xmas-017` (owner-requested fixes for speed, the tree opening and off-screen pop-ups) is a candidate awaiting approval. Maintenance-only — no further feature development or redesign.
+**Production freeze:** Christmas Edition `xmas-016` on GitHub Pages. `xmas-017` (owner-requested fixes for speed, the tree opening and off-screen pop-ups) is a candidate awaiting approval; `xmas-018` adds the tidy of the other four tabs on top of it. Maintenance-only — no further feature development or redesign.
 
 ## Tests
 

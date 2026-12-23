@@ -2,12 +2,12 @@
 <html lang="en-GB">
 <head>
   <link rel="stylesheet" href="my-day-v11.css?v=blossom-v7">
-  <link rel="stylesheet" href="bloom-themes.css?v=bloom-visual-7">
+  <link rel="stylesheet" href="bloom-themes.css?v=bloom-visual-8">
   <link rel="stylesheet" href="bloom-christmas.css?v=xmas-9">
 <meta charset="utf-8">
 <title>My Day</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="bloom-build-id" content="xmas-017">
+<meta name="bloom-build-id" content="xmas-018">
 <meta name="theme-color" content="#fdf6f0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -696,9 +696,9 @@ function toggleCat(i){openCat=openCat===i?null:i;render()}
 function quickCard(l){
   const have=new Set(l.items.filter(i=>!i.done).map(i=>i.t.toLowerCase()));
   const cats=CAT.concat(S.custom&&S.custom.length?[['⭐','My regulars',S.custom]]:[]);
-  return `<div class="card"><h2>⚡ Quick add</h2><div class="meta" style="margin-bottom:8px">Tap a category, then tap items to add them. Tap again to take off.</div>
-  ${cats.map((c,i)=>{const open=openCat===i;return `<div style="border-top:1px solid var(--line)"><button onclick="toggleCat(${i})" style="width:100%;text-align:left;background:none;border:0;padding:13px 4px;font-weight:800;font-size:1em;display:flex;justify-content:space-between"><span>${c[0]} ${c[1]}</span><span class="meta">${open?'▲':'▼'}</span></button>
-  ${open?`<div style="display:flex;flex-wrap:wrap;gap:8px;padding:0 0 14px">${c[2].map(n=>`<button class="chip ${have.has(n.toLowerCase())?'got':''}" data-n="${esc(n)}" onclick="qa(this.dataset.n)">${have.has(n.toLowerCase())?'✓ ':''}${esc(n)}</button>`).join('')}</div>`:''}</div>`}).join('')}</div>`}
+  const end=openCat==null?-1:Math.min(openCat-openCat%2+1,cats.length-1);
+  return `<div class="card"><h2>⚡ Quick add</h2><div class="meta" style="margin-bottom:8px">Tap a category, then tap items to add them. Tap again to take off.</div><div class="cat-grid">
+  ${cats.map((c,i)=>`<button type="button" class="cat-tile" aria-expanded="${openCat===i}" onclick="toggleCat(${i})"><span aria-hidden="true">${c[0]}</span>${c[1]}</button>${i===end?`<div class="cat-items">${cats[openCat][2].map(n=>`<button class="chip ${have.has(n.toLowerCase())?'got':''}" data-n="${esc(n)}" onclick="qa(this.dataset.n)">${have.has(n.toLowerCase())?'✓ ':''}${esc(n)}</button>`).join('')}</div>`:''}`).join('')}</div></div>`}
 
 /* ---------- celebrations ---------- */
 const reduceMotion=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -805,6 +805,13 @@ function motiToday(){const d=new Date(),day=Math.floor(Date.UTC(d.getFullYear(),
 function motiNext(){motiOff++;render()}
 function xmasMotiText(){return XMAS_MOTI[((Math.floor(Date.parse(todayStr()+'T00:00:00Z')/864e5)+motiOff)%XMAS_MOTI.length+XMAS_MOTI.length)%XMAS_MOTI.length]}
 function motiSave(){const text=isXmasTheme()?xmasMotiText():motiToday()[1];S.notes.unshift({id:uid(),text,color:'#ffd1dc',pin:false,img:''});save();toast('Saved to Notes')}
+function helpDetails(){return `<details ${motiHelp?'open':''} ontoggle="motiHelp=this.open"><summary style="font-weight:800">💛 Finding it hard? Help is here</summary>
+      <p>Feeling low, anxious or overwhelmed after having a baby is very common, and it can be treated. Tell your GP, health visitor or midwife. They won’t judge you.</p>
+      <ul style="padding-left:1.1em;margin:0"><li><b>Samaritans</b>: <a href="tel:116123">116 123</a>, free, any time</li>
+      <li><b>NHS 111</b>: <a href="tel:111">111</a>, choose the mental health option</li>
+      <li><b>PANDAS Foundation</b>: <a href="tel:08081961776">0808 1961 776</a>, free support for parents (check pandasfoundation.org.uk for hours)</li>
+      <li><b>Emergency</b> or thoughts of harming yourself: <a href="tel:999">999</a> or go to A&amp;E</li></ul>
+      <p class="meta">General tips only. They don’t replace advice from your health visitor or GP.</p></details>`}
 function motiCard(){
   if(S.settings.moti===false)return '';
   if(isXmasTheme()){
@@ -815,13 +822,7 @@ function motiCard(){
   const m=motiToday(),label=m[0]==='💛'?'A little encouragement':m[0]==='🍼'?'Baby tip':'Look after you';
   return `<div class="card moti bg-baby-tip"><div class="meta" style="font-weight:800">${m[0]} ${label}</div><div class="mq">${esc(m[1])}</div>
     <div class="acts"><button class="a-cal" onclick="motiNext()">Another one</button><button class="a-cal" onclick="motiSave()">Save to Notes</button></div>
-    <details ${motiHelp?'open':''} ontoggle="motiHelp=this.open"><summary style="font-weight:800">💛 Finding it hard? Help is here</summary>
-      <p>Feeling low, anxious or overwhelmed after having a baby is very common, and it can be treated. Tell your GP, health visitor or midwife. They won’t judge you.</p>
-      <ul style="padding-left:1.1em;margin:0"><li><b>Samaritans</b>: <a href="tel:116123">116 123</a>, free, any time</li>
-      <li><b>NHS 111</b>: <a href="tel:111">111</a>, choose the mental health option</li>
-      <li><b>PANDAS Foundation</b>: <a href="tel:08081961776">0808 1961 776</a>, free support for parents (check pandasfoundation.org.uk for hours)</li>
-      <li><b>Emergency</b> or thoughts of harming yourself: <a href="tel:999">999</a> or go to A&amp;E</li></ul>
-      <p class="meta">General tips only. They don’t replace advice from your health visitor or GP.</p></details></div>`}
+    ${helpDetails()}</div>`}
 
 /* ---------- routines (reset every day) ---------- */
 function rtTick(iid){const td=todayStr();S.rlog[td]=S.rlog[td]||{};if(S.rlog[td][iid])delete S.rlog[td][iid];else S.rlog[td][iid]=1;
@@ -836,7 +837,7 @@ function rtSave(e,id){e.preventDefault();const name=$('#rn').value.trim();if(!na
 function rtDel(id){snap();S.routines=S.routines.filter(x=>x.id!==id);save();closeModal();render();toast('Deleted',true)}
 function rtCard(){
   const lg=S.rlog[todayStr()]||{};
-  return `<div class="card"><h2>🔁 Routines</h2>`+S.routines.map(r=>{const n=r.items.length,d=r.items.filter(i=>lg[i.id]).length,open=openRt===r.id;
+  return `<div class="card rt-card"><h2>🔁 Routines</h2>`+S.routines.map(r=>{const n=r.items.length,d=r.items.filter(i=>lg[i.id]).length,open=openRt===r.id;
     return `<div style="border-top:1px solid var(--line)"><button onclick="rtOpen('${r.id}')" style="width:100%;text-align:left;background:none;border:0;padding:12px 4px;font-weight:800;font-size:1em;display:flex;justify-content:space-between;gap:8px"><span>${esc(r.emoji)} ${esc(r.name)}</span><span class="meta">${n&&d===n?'✓ All done':d+'/'+n} ${open?'▲':'▼'}</span></button>`+
     (open?r.items.map(i=>`<div class="row ${lg[i.id]?'done':''}" data-sw="r:${i.id}"><button class="chk" data-pop="${i.id}" onclick="rtTick('${i.id}')" aria-label="Tick ${esc(i.t)}">${lg[i.id]?'✓':''}</button><div class="txt" onclick="rtTick('${i.id}')">${esc(i.t)}</div></div>`).join('')+`<div class="acts"><button class="a-del" onclick="rtModal('${r.id}')">Edit steps</button></div>`:'')+`</div>`}).join('')+`<div class="acts"><button class="a-del" onclick="rtModal()">+ New routine</button></div></div>`}
 
@@ -1009,16 +1010,18 @@ function bloomInbox(){
   const items=Array.isArray(S.bloomInbox)?S.bloomInbox:[];
   return '<details class="card bloom-inbox"><summary><strong>Quick capture · '+items.length+'</strong></summary><p class="meta">Write it down now, decide what to do later.</p><div class="add"><input id="bloom-inbox-input" maxlength="500" placeholder="Something on your mind?" aria-label="Inbox thought"><button class="btn" onclick="bloomInboxAdd()">Save</button></div>'+items.map((x,i)=>'<div class="bloom-inbox-row"><p>'+esc(x.text)+'</p><div class="acts">'+[['today','Today'],['tomorrow','Tomorrow'],['note','Sticky note'],['remove','Remove']].map(([a,l])=>'<button class="btn alt" onclick="bloomInboxAction('+i+',\''+a+'\')">'+l+'</button>').join('')+'</div></div>').join('')+'</details>';
 }
-function bloomEnergy(value){
-  if(!['energetic','okay','tired','overwhelmed'].includes(value))return;
-  S.bloomEnergy=S.bloomEnergy||{};S.bloomEnergy[todayStr()]=value;save();render();
-}
-function bloomJourney(){
-  const day=todayStr(),energy=(S.bloomEnergy||{})[day];
-  const options=[['energetic','Energetic'],['okay','Doing okay'],['tired','Tired'],['overwhelmed','Overwhelmed']];
-  const advice={energetic:'Make room for something you enjoy, too.',okay:'One thing at a time is enough.',tired:'Consider moving optional chores to another day.',overwhelmed:'Choose one small optional task, or rest. Keep essential care and appointments as planned.'};
-  return '<section class="card bloom-journey"><h2>🌸 How are you feeling?</h2><div class="acts">'+options.map(([v,l])=>'<button class="btn alt" aria-pressed="'+(energy===v)+'" onclick="bloomEnergy(\''+v+'\')">'+l+'</button>').join('')+'</div><p class="meta">'+esc(advice[energy]||'Choose how today feels. Your plans stay unchanged.')+'</p></section>';
-}
+/* One check-in for the whole app: Home and Me Time read and write the same answer.
+   Older Home answers (S.bloomEnergy) stay in her data and still show for days without a newer one. */
+const MOODS=[['🥰','Loved','Hold on to that feeling today.'],['😊','Happy','Make room for something you enjoy, too.'],['😌','Calm','One thing at a time is enough.'],['🥱','Tired','Consider moving optional chores to another day.'],['🥺','Low','Be gentle with yourself today. One small thing is enough, and it is okay to ask for company or help.'],['😣','Overwhelmed','Choose one small optional task, or rest. Keep essential care and appointments as planned.']];
+function moodFor(day){const m=((S.meTime||{})[day]||{}).mood;return m||{energetic:'Happy',okay:'Calm',tired:'Tired',overwhelmed:'Overwhelmed'}[(S.bloomEnergy||{})[day]]||''}
+function checkIn(needs){
+  const cur=moodFor(todayStr()),m=meToday(),mood=MOODS.find(x=>x[1]===cur);
+  return `<section class="card bloom-journey check-in"><h2>🌸 How are you feeling?</h2><div class="md131-moods">${MOODS.map(([e,l])=>`<button type="button" class="md131-mood ${cur===l?'selected':''}" aria-label="${l}" aria-pressed="${cur===l}" onclick="meUpdate('mood','${l}')"><span aria-hidden="true">${e}</span>${l}</button>`).join('')}</div><p class="meta" aria-live="polite">${mood?esc(mood[2]):'No pressure. Skip this whenever you like.'}</p>${cur==='Low'||cur==='Overwhelmed'?helpDetails():''}${needs?`<h3>What would help right now?</h3><div class="md131-needs">${[['rest','😴','Rest'],['food','🥣','Some food'],['water','💧','A drink'],['fun','🎨','A little fun'],['support','💕','Some support']].map(([id,emoji,label])=>`<button type="button" class="md131-need ${m.need===id?'selected':''}" aria-pressed="${m.need===id}" onclick="meUpdate('need','${id}')">${emoji} ${label}</button>`).join('')}</div>${m.need?`<p class="md131-kind-note" aria-live="polite">🌸 ${esc(meAdvice(m.need))}</p>`:''}`:''}</section>`}
+/* Tiles: [id, icon, label, note, panel()] open under their own row; [id, icon, label, note, null, action] go somewhere. */
+function tileGrid(tiles,open,fn){
+  const at=tiles.findIndex(t=>t[0]===open&&t[4]),end=at<0?-1:Math.min(at-at%2+1,tiles.length-1);
+  return '<div class="home-tiles">'+tiles.map((t,i)=>`<button type="button" class="home-tile${tiles.length%2&&i===tiles.length-1?' wide':''}" id="tile-${t[0]}" data-tile="${t[0]}" ${t[4]?`aria-expanded="${i===at}"`:''} onclick="${t[4]?`${fn}('${t[0]}')`:t[5]}"><span aria-hidden="true">${t[1]}</span><b>${esc(t[2])}</b><small>${esc(t[3])}</small></button>`+(i===end?`<div class="home-panel">${tiles[at][4]()}</div>`:'')).join('')+'</div>'}
+function showPanel(){const p=document.querySelector('.home-panel');if(p)p.scrollIntoView({block:'nearest',behavior:reduceMotion?'auto':'smooth'})}
 function homeStickyCard(){
   const notes=(S.notes||[]).slice().sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
   const shown=notes.filter(n=>!n.done).slice(0,3);
@@ -1038,18 +1041,17 @@ function homeNotes(){
   return `<section class="card home-notes"><div class="home-head"><h2>📌 Sticky notes</h2><div class="hn-acts"><button class="a-cal" aria-label="All notes" onclick="MyDay11.notes()">All</button><button class="a-cal" aria-label="New sticky note" onclick="MyDay11.newNote()">＋</button></div></div>`+
   (live.length?`<div class="home-strip">${live.slice(0,8).map(n=>`<article class="home-note" data-md11-note="${n.id}" style="${noteBgStyle(n.color)}"><button type="button" class="hn-text" onclick="noteModal('${n.id}')">${esc(n.text)||'📷 Photo note'}</button><button type="button" class="hn-done" aria-label="Mark done: ${esc(n.text)}" onclick="MyDay11.toggle('${n.id}')">✓</button></article>`).join('')}</div>`:'<p class="meta" style="margin:8px 0 0">No notes yet. Add a little reminder 🌸</p>')+
   `${done.length?`<div class="home-foot"><details><summary>Completed (${done.length})</summary>${done.map(n=>`<div class="row"><span class="txt">${esc(n.text)}</span><button class="a-cal" onclick="MyDay11.toggle('${n.id}')">Restore</button></div>`).join('')}</details></div>`:''}</section>`}
-function homeTile(id){homeOpen=homeOpen===id?null:id;render();const p=document.querySelector('.home-panel');if(p)p.scrollIntoView({block:'nearest',behavior:reduceMotion?'auto':'smooth'})}
+function homeTile(id){homeOpen=homeOpen===id?null:id;render();showPanel()}
 function homeTiles(pillsDue){
-  const td=todayStr(),x=isXmasTheme(),mood={energetic:'Energetic',okay:'Doing okay',tired:'Tired',overwhelmed:'Overwhelmed'}[(S.bloomEnergy||{})[td]];
+  const td=todayStr(),x=isXmasTheme(),mood=moodFor(td);
   const inbox=Array.isArray(S.bloomInbox)?S.bloomInbox.length:0,pills=(S.pills||[]).length,ext=window.MyDay11||{};
   const tiles=[
-    ['feel','🌸','How I feel',mood||'Check in',bloomJourney],
+    ['feel','🌸','How I feel',mood||'Check in',()=>checkIn(false)],
     ['capture','📝','Quick capture',inbox?inbox+' to sort':'Jot it down',()=>bloomInbox().replace('<details','<details open')]];
   if(S.settings.moti!==false)tiles.push(['boost',x?'🎄':'💛','A little boost','For today',motiCard]);
   if(S.settings.v11verse!==false&&ext.verseCard)tiles.push(['verse','📖','Bible verse','Copy or share',ext.verseCard]);
   if(!pillsDue)tiles.push(['pills','💊','Pill reminders',pills?'All taken today':'Set one up',pillCard]);
-  const at=tiles.findIndex(t=>t[0]===homeOpen),end=at<0?-1:Math.min(at-at%2+1,tiles.length-1);
-  return '<div class="home-tiles">'+tiles.map((t,i)=>`<button type="button" class="home-tile${tiles.length%2&&i===tiles.length-1?' wide':''}" id="tile-${t[0]}" data-tile="${t[0]}" aria-expanded="${i===at}" onclick="homeTile('${t[0]}')"><span aria-hidden="true">${t[1]}</span><b>${esc(t[2])}</b><small>${esc(t[3])}</small></button>`+(i===end?`<div class="home-panel">${tiles[at][4]()}</div>`:'')).join('')+'</div>'}
+  return tileGrid(tiles,homeOpen,'homeTile')}
 function vToday(){
   const td=todayStr(),tasks=tasksFor(td);
   const open=tasks.filter(t=>!isDone(t,td)),done=tasks.filter(t=>isDone(t,td));
@@ -1112,10 +1114,10 @@ function listOverviewTiles(){
   return `<div class="card bg-list-overview"><h2>🛍️ My other lists</h2><div class="myday-list-grid">${extras.map((x,i)=>`<button type="button" class="myday-list-tile" style="--list-accent:${['#7658ac','#a64e82','#2b8577','#b77840'][i%4]};--list-tint:${['#eee7ff','#ffe5f1','#ddf4ec','#fff0d7'][i%4]}" onclick="curList='${x.id}';confirmDel=false;render();window.scrollTo({top:0,behavior:'auto'})"><span class="myday-list-icon">${esc(x.emoji)}</span><strong>${esc(x.name)}</strong><small>${x.items.filter(it=>!it.done).length} to get · ${x.items.length} total</small><span class="myday-list-open">Open list →</span></button>`).join('')}</div></div>`;
 }
 function vLists(){
-  if(curList==='xmasgifts')return `<div class="bg-section-hero bloom-floral"><span>✦ SHOPPING</span><h2>Christmas gifts</h2><p>Plan presents without leaving Shopping.</p></div>`+listChips('xmasgifts')+vXmasGifts();
-  if(curList==='meals')return `<div class="bg-section-hero bloom-floral"><span>✦ SHOPPING</span><h2>Meal plan</h2><p>Gentle planning for the week ahead.</p></div>`+listChips('meals')+vMeals();
+  if(curList==='xmasgifts')return `<div class="bg-section-hero"><h2>🎁 Christmas gifts</h2></div>`+listChips('xmasgifts')+vXmasGifts();
+  if(curList==='meals')return `<div class="bg-section-hero"><h2>🍽️ Meal plan</h2></div>`+listChips('meals')+vMeals();
   const l=curL(),open=l.items.filter(i=>!i.done),done=l.items.filter(i=>i.done);
-  return `<div class="bg-section-hero bloom-floral"><span>✦ SHOPPING</span><h2>${esc(l.emoji)} ${esc(l.name)}</h2><p>Lists that stay with you, offline.</p></div>
+  return `<div class="bg-section-hero"><h2>${esc(l.emoji)} ${esc(l.name)}</h2></div>
   ${listChips(l.id)}
   <div class="card bg-active-list"><h2>${esc(l.emoji)} ${esc(l.name)}</h2>
     <div class="add" style="margin:0 0 8px"><input id="ni" placeholder="Add items (e.g. milk, nappies, bread)" onkeydown="if(event.key==='Enter')addItem()" autocomplete="off">${micBtn('ni')}<button class="btn" onclick="addItem()">Add</button></div>
@@ -1144,7 +1146,7 @@ function bloomTomorrow(){
 }
 function vAppts(){
   const up=upcoming(),past=S.appts.filter(a=>daysUntil(a.date)<0).sort((a,b)=>b.date.localeCompare(a.date));
-  return `<div class="bg-section-hero bloom-floral"><span>✦ CALENDAR</span><h2>Your schedule</h2><p>Colour-coded appointments, gently organised.</p></div>${bgCalendar()}${bloomTomorrow()}<button class="btn" style="width:100%;margin:10px 0" onclick="apptModal(null,bgDay)">➕ Add an appointment</button>
+  return `<div class="bg-section-hero"><h2>Your schedule</h2></div>${bgCalendar()}<button class="btn" style="width:100%;margin:10px 0" onclick="apptModal(null,bgDay)">➕ Add an appointment</button>${bloomTomorrow()}
   <div class="card"><h2>📅 Upcoming</h2>${up.length?up.map(apptCard).join(''):'<div class="empty">No appointments yet.</div>'}
     <div class="tip">💡 Tap <b>Add to Google Calendar</b>, then <b>Save</b> in the page that opens. Google will then send phone reminders even when this app is closed.</div>
     <div class="acts"><a class="a-cal" href="${esc(safeWebLink(S.settings.cal,'https://calendar.google.com/'))}" target="_blank" rel="noopener">Open my Google Calendar</a></div></div>
@@ -1178,7 +1180,7 @@ let meSection='home',meCategory='rest',mePrompt=-1;
 function meToday(){S.meTime=S.meTime||{};return S.meTime[todayStr()]||{mood:'',done:[],reflection:'',moments:[],littleWins:[]}}
 function meWrite(item){S.meTime=S.meTime||{};S.meTime[todayStr()]=item;save()}
 function meUpdate(field,value){const m=Object.assign({mood:'',done:[],reflection:'',moments:[],littleWins:[]},meToday());if(field==='toggle'){const set=new Set(m.done);set.has(value)?set.delete(value):set.add(value);m.done=[...set]}else m[field]=value;meWrite(m);if(field!=='reflection')render()}
-function meNavigate(section){meSection=section;render()}
+function meNavigate(section){meSection=section;meOpen=null;render();window.scrollTo(0,0)}
 function meAdd(kind){const el=document.getElementById(kind==='moments'?'meMomentInput':'meWinInput');if(!el)return;const value=el.value.trim().slice(0,240);if(!value)return;const m=meToday();const field=kind==='moments'?'moments':'littleWins';m[field]=Array.isArray(m[field])?m[field]:[];m[field].unshift({id:uid(),text:value,at:new Date().toISOString()});el.value='';meWrite(m);if(kind==='littleWins')meCelebrate();render()}
 function meTemplate(cat,index){const label=ME_TEMPLATES[cat]&&ME_TEMPLATES[cat][index];if(!label)return;const m=meToday();m.littleWins=Array.isArray(m.littleWins)?m.littleWins:[];if(m.littleWins.some(w=>w.text===label)){toast('Already celebrated today 🌸');return}m.littleWins.unshift({id:uid(),text:label,at:new Date().toISOString()});meWrite(m);meCelebrate();render()}
 function meDelete(kind,id){const m=meToday(),field=kind==='moments'?'moments':'littleWins';m[field]=(m[field]||[]).filter(x=>x.id!==id);meWrite(m);render()}
@@ -1212,7 +1214,7 @@ function bloomReflectionCard(){
  const days=Array.from({length:7},(_,i)=>addDays(todayStr(),i-6));
  const entries=days.map(d=>({day:d,m:(S.meTime||{})[d]||{}}));
  const wins=entries.reduce((n,x)=>n+(Array.isArray(x.m.littleWins)?x.m.littleWins.length:0),0);
- return '<section class="card bloom-inbox"><h2>My private reflections</h2><p class="meta">Saved on this device; included in your backups. Not password-protected separately.</p><label for="bloom-journal-day">Choose a day</label><input id="bloom-journal-day" type="date" max="'+todayStr()+'" value="'+day+'" onchange="bloomJournalSelect(this.value)"><label for="bloom-journal-text">What would you like to remember?</label><textarea id="bloom-journal-text" maxlength="4000" rows="4">'+esc(m.reflection||'')+'</textarea><button class="btn" onclick="bloomJournalSave()">Save reflection</button><h2>My gentle week</h2>'+entries.map(x=>'<div class="bg-upcoming-item"><strong>'+esc(fmtDate(x.day))+'</strong><span>'+esc(x.m.mood||'No check-in')+'</span></div>').join('')+'<p>'+wins+' little wins celebrated this week. Every small moment matters.</p></section>';
+ return '<section class="card bloom-inbox"><h2>My private reflections</h2><p class="meta">Saved on this device; included in your backups. Not password-protected separately.</p><label for="bloom-journal-day">Choose a day</label><input id="bloom-journal-day" type="date" max="'+todayStr()+'" value="'+day+'" onchange="bloomJournalSelect(this.value)"><label for="bloom-journal-text">What would you like to remember?</label><textarea id="bloom-journal-text" maxlength="4000" rows="4">'+esc(m.reflection||'')+'</textarea><button class="btn" onclick="bloomJournalSave()">Save reflection</button><h2>My gentle week</h2>'+entries.map(x=>'<div class="bg-upcoming-item"><strong>'+esc(fmtDate(x.day))+'</strong><span>'+esc(moodFor(x.day)||'No check-in')+'</span></div>').join('')+'<p>'+wins+' little wins celebrated this week. Every small moment matters.</p></section>';
 }
 const BLOOM_VERSES=[['Psalm 46:10','Be still, and know that I am God:'],['Philippians 4:13','I can do all things through Christ which strengtheneth me.'],['Psalm 23:1','The LORD is my shepherd; I shall not want.'],['1 Peter 5:7','Casting all your care upon him; for he careth for you.']];
 function bloomFaithToggle(i){if(!BLOOM_VERSES[i])return;const f=Array.isArray(S.bloomFaith)?S.bloomFaith:[];S.bloomFaith=f.includes(i)?f.filter(x=>x!==i):[...f,i];save();render()}
@@ -1222,15 +1224,25 @@ function bloomDailyVerse(day){const n=Math.floor(Date.parse(day+'T00:00:00Z')/86
 function bloomHomeFaithCard(){const x=isXmasTheme();const p=x?xmasDailyPrayer(todayStr()):bloomDailyPrayer(todayStr());const v=x?xmasDailyVerse(todayStr()):bloomDailyVerse(todayStr());return '<section class="card bloom-home-faith bg-verse bg-led bloom-floral" aria-label="Today\'s prayer and Bible verse"><div class="bloom-prayer-badge">'+(x?'Christmas prayer · KJV':'Today’s prayer · KJV')+'</div><h2>'+esc(p[0])+'</h2><p>'+esc(p[1])+'</p><blockquote class="bloom-home-verse"><p>'+esc(v[1])+'</p><cite>'+esc(v[0])+' · KJV</cite></blockquote></section>'}
 function bloomGrowDemo(){const bed=document.querySelector('.bloom-garden-flowers');if(!bed){meNavigate('garden');setTimeout(bloomGrowDemo,50);return}const s=document.createElement('span');s.className='bloom-garden-flower is-new';s.textContent=['🌸','🌷','🌼','🌺'][Math.floor(Math.random()*4)];bed.appendChild(s);if(!matchMedia('(prefers-reduced-motion: reduce)').matches){try{s.animate([{transform:'scale(.4) translateY(12px)',opacity:0},{transform:'none',opacity:1}],{duration:480,easing:'cubic-bezier(.2,.8,.2,1.1)',fill:'forwards'})}catch(e){}}}
 function bloomFaithCard(){const f=Array.isArray(S.bloomFaith)?S.bloomFaith:[];const x=isXmasTheme();const p=x?xmasDailyPrayer(todayStr()):bloomDailyPrayer(todayStr());const v=x?xmasDailyVerse(todayStr()):bloomDailyVerse(todayStr());const vi=x?-1:BLOOM_VERSES.findIndex(x=>x[0]===v[0]);return '<section class="card bloom-inbox"><h2>My faith · KJV</h2><div class="bloom-daily-prayer"><div class="bloom-prayer-badge">'+(x?'Christmas prayer · KJV':'Daily prayer · KJV companion')+'</div><h3>Today’s prayer · '+esc(p[0])+'</h3><p>'+esc(p[1])+'</p><blockquote class="bloom-home-verse"><p>'+esc(v[1])+'</p><cite>'+esc(v[0])+' · KJV</cite></blockquote><p class="meta">Same prayer and verse as Home · a new pair each day.</p></div>'+BLOOM_VERSES.map(([ref,verse],i)=>'<div class="bloom-inbox-row'+(i===vi?' bloom-verse-today':'')+'"><strong>'+esc(ref)+(i===vi?' · Today':'')+'</strong><p>'+esc(verse)+'</p><button class="btn alt" aria-pressed="'+f.includes(i)+'" onclick="bloomFaithToggle('+i+')">'+(f.includes(i)?'♥ Saved favourite':'♡ Save favourite')+'</button></div>').join('')+'<p class="meta">Previously saved personal reflections remain in your backup.</p></section>'}
-function vMeTime(){const m=meToday(),count=(m.littleWins||[]).length, moods=[['🥰','Loved'],['😊','Happy'],['😌','Calm'],['🥱','Tired'],['🥺','Low']];
- const top=`<div class="md131-hero bloom-me-hero bloom-floral"><div class="md131-eyebrow">ME TIME · BLOOM</div><h2>A quiet garden for you</h2><p>${meGreeting()} How are you doing today?</p></div>`;
+let meOpen=null;
+function meTile(id){meOpen=meOpen===id?null:id;render();showPanel()}
+function vMeTime(){const m=meToday(),count=(m.littleWins||[]).length;
+ const top=`<div class="bg-section-hero"><h2>A quiet garden for you</h2></div>`;
  const back=meSection==='home'?'':`<button class="md131-back" onclick="meNavigate('home')">← Back to Me Time</button>`;
  if(meSection==='faith')return `${top}${back}${bloomFaithCard()}`;
  if(meSection==='journal')return `${top}${back}${bloomReflectionCard()}`;
- if(meSection==='home')return `${top}${bloomTimerCard()}<div class="card bloom-me-links"><button class="btn alt" onclick="meNavigate('journal')">My journal & gentle week</button><button class="btn alt" onclick="meNavigate('faith')">My faith & prayers</button></div><div class="card md131-mood-card md131-feature"><h2>💗 My gentle check-in</h2><p class="meta">No pressure to do everything. You can skip this whenever you like.</p><h3>How are you feeling today?</h3><div class="md131-moods">${moods.map(([e,label])=>`<button class="md131-mood ${m.mood===label?'selected':''}" aria-pressed="${m.mood===label}" onclick="meUpdate('mood','${label}')"><span>${e}</span>${label}</button>`).join('')}</div><h3>What would help right now?</h3><div class="md131-needs">${[['rest','😴','Rest'],['food','🥣','Something to eat'],['water','💧','A drink'],['fun','🎨','A little fun'],['support','💕','Some support']].map(([id,emoji,label])=>`<button class="md131-need ${m.need===id?'selected':''}" aria-pressed="${m.need===id}" onclick="meUpdate('need','${id}')">${emoji} ${label}</button>`).join('')}</div><p class="md131-kind-note" aria-live="polite">${m.need?`🌸 Today's gentle suggestion: ${esc(meAdvice(m.need))}`:'Choose what feels right, or leave this for another time. 🌸'}</p></div>
- <div class="md131-grid"><button class="md131-tile purple" onclick="meNavigate('moments')"><span>📸</span><strong>My Moments</strong><small>Today's activities</small></button><button class="md131-tile pink" onclick="meNavigate('wins')"><span>🏆</span><strong>Little Wins</strong><small>Celebrate yourself</small></button><button class="md131-tile green" onclick="meNavigate('garden')"><span>🌸</span><strong>Blossom Garden</strong><small>Watch it grow</small></button><button class="md131-tile orange" onclick="meNavigate('play')"><span>🎲</span><strong>Play Corner</strong><small>Something fun</small></button></div>
- <div class="card"><h2>🌿 A moment for me</h2>${[['pause','Take a quiet moment'],['water','Drink some water'],['kind','Do one kind thing for myself']].map(([id,label])=>`<label class="md131-check"><input type="checkbox" ${m.done.includes(id)?'checked':''} onchange="meUpdate('toggle','${id}')">${label}</label>`).join('')}</div>
- <div class="card"><h2>💌 One good thing</h2><textarea id="meReflection" rows="3" maxlength="500" placeholder="A little moment you appreciated today…" oninput="meUpdate('reflection',this.value)">${esc(m.reflection||'')}</textarea><p class="meta">Private on this device · included in your backup</p></div>`;
+ if(meSection==='home'){
+  const care=[['pause','Take a quiet moment'],['water','Drink some water'],['kind','Do one kind thing for myself']],did=(m.done||[]),wins=Object.values(S.meTime||{}).reduce((n,x)=>n+(Array.isArray(x.littleWins)?x.littleWins.length:0),0);
+  return top+checkIn(true)+tileGrid([
+   ['breathe','🌿','Breathe','1, 3 or 5 min',bloomTimerCard],
+   ['care','🫶','Just for me',care.filter(c=>did.includes(c[0])).length+' of 3 today',()=>`<div class="card"><h2>🫶 A moment for me</h2>${care.map(([id,label])=>`<label class="md131-check"><input type="checkbox" ${did.includes(id)?'checked':''} onchange="meUpdate('toggle','${id}')">${label}</label>`).join('')}</div>`],
+   ['good','💌','One good thing',m.reflection?'Written today':'Write a line',()=>`<div class="card"><h2>💌 One good thing</h2><textarea id="meReflection" rows="3" maxlength="500" aria-label="One good thing today" placeholder="A little moment you appreciated today…" oninput="meUpdate('reflection',this.value)">${esc(m.reflection||'')}</textarea><p class="meta">Private on this device · included in your backup</p></div>`],
+   ['journal','📔','My journal','Gentle week',null,"meNavigate('journal')"],
+   ['faith','🙏','My faith','Prayer & verses',null,"meNavigate('faith')"],
+   ['moments','📸','My moments',(m.moments||[]).length?(m.moments||[]).length+' today':'Add one',null,"meNavigate('moments')"],
+   ['wins','🏆','Little wins',count?count+' today':'Add a win',null,"meNavigate('wins')"],
+   ['garden','🌷','My garden',wins+(wins===1?' blossom':' blossoms'),null,"meNavigate('garden')"],
+   ['play','🎲','Play corner','Something fun',null,"meNavigate('play')"]],meOpen,'meTile')}
  if(meSection==='moments')return `${top}${back}<div class="card md131-panel purple"><h2>📸 My Day in Moments</h2><p>What did you do today? A cuddle, a walk, a nap — everything counts.</p><input id="meMomentInput" maxlength="240" placeholder="e.g. Enjoyed a peaceful morning"><button class="btn md131-action" onclick="meAdd('moments')">+ Add my moment</button>${meEntries('moments')}</div>`;
  if(meSection==='wins')return `${top}${back}<div class="card md131-panel pink"><h2>🏆 Little Wins</h2><p>Small achievements deserve celebrating, especially on the hard days.</p><div class="md131-categories">${[['rest','🌷 Rest'],['baby','🍼 Baby'],['self','💖 Me'],['everyday','🏡 Everyday']].map(([id,name])=>`<button class="${meCategory===id?'active':''}" onclick="meCategory='${id}';render()">${name}</button>`).join('')}</div><div class="md131-templates">${ME_TEMPLATES[meCategory].map((x,i)=>`<button onclick="meTemplate('${meCategory}',${i})">🌸 ${esc(x)}</button>`).join('')}</div><label for="meWinInput">Or write your own</label><input id="meWinInput" maxlength="240" placeholder="Something I'm proud of…"><button class="btn md131-action" onclick="meAdd('littleWins')">✨ Celebrate my win</button><h3>Today's little wins (${count})</h3>${meEntries('littleWins')}</div>`;
  if(meSection==='garden'){const total=Object.values(S.meTime||{}).reduce((n,x)=>n+(Array.isArray(x.littleWins)?x.littleWins.length:0),0),shown=Math.min(total,24),xmas=isXmasTheme(),flowers=xmas?['🌹','🎄','❄','🌿','🎀','💮','🌲','✨']:['🌸','🌷','🌼','🌺','💮','🏵️'];return `${top}${back}<div class="card md131-panel green"><h2>${xmas?'🎄 Festive Blossom Garden':'🌷 My Blossom Garden'}</h2><p>${xmas?'Your blossoms stay forever — with optional holly, pine and winter flowers for the season.':'Every little win helps your garden bloom. Your flowers never fade when you take a day off.'}</p><div class="bloom-garden-stage${xmas?' xmas-garden-stage':''}" aria-label="${total} flowers earned"><div class="bloom-garden-flowers">${Array.from({length:shown},(_,i)=>`<span class="bloom-garden-flower${xmas?' xmas-ornament':''}">${flowers[i%flowers.length]}</span>`).join('')||'<span class="md131-seed" style="position:absolute;inset:auto 0 40%;text-align:center;width:100%">🌱 Your first blossom is waiting</span>'}</div><div class="bloom-garden-soil" aria-hidden="true"></div></div><p class="md131-total">${total} ${total===1?'blossom':'blossoms'} grown</p><div class="bloom-garden-actions"><button class="btn md131-action" onclick="meNavigate('wins')">Celebrate a little win 🌸</button><button class="btn alt" onclick="bloomGrowDemo()">Watch a bloom</button></div></div>`}
@@ -1399,13 +1411,10 @@ function bloomThemeGallery(){
     <div class="xmas-fx-toggle"><span class="meta" style="font-weight:800">Seasonal effects</span><div class="seg" role="group" aria-label="Seasonal effects"><button type="button" class="${xmasFxOn()?'on':''}" onclick="setXmasFx(true)">Lights &amp; snow</button><button type="button" class="${xmasFxOn()?'':'on'}" onclick="setXmasFx(false)">Calm</button></div></div></div></section>`;
 }
 
+let themesOpen=false;
 function vMore(){
-  return `<section class="card"><h2>More of your day</h2><div class="bloom-more-grid">
-      <button type="button" class="bloom-more-tile" onclick="tab='today';render();openSettings()">⚙️ Settings<small>Name, alerts, backup</small></button>
-      <button type="button" class="bloom-more-tile" style="background:linear-gradient(145deg,#7658ac,#a64e82)" onclick="document.getElementById('more-notes')?.scrollIntoView({behavior:'smooth'})">📌 Notes<small>Sticky thoughts</small></button>
-    </div></section>`+
-    rtCard()+`<div id="more-notes">${vNotes()}</div>`+bloomThemeGallery()+
-    (typeof pillsCard==='function'?pillsCard():'');
+  return `<div class="home-tiles"><button type="button" class="home-tile" id="tile-settings" onclick="openSettings()"><span aria-hidden="true">⚙️</span><b>Settings</b><small>Name, backup</small></button><button type="button" class="home-tile" id="tile-theme" aria-expanded="${themesOpen}" onclick="themesOpen=!themesOpen;render()"><span aria-hidden="true">🎨</span><b>Theme</b><small>${esc(BLOOM_THEMES[bloomThemeId()].label)}</small></button>${themesOpen?`<div class="home-panel">${bloomThemeGallery()}</div>`:''}</div>`+
+    rtCard()+`<div id="more-notes">${vNotes()}</div>`;
 }
 
 const TABS=[['today','🏠','Home'],['appts','📅','Calendar'],['me','💗','Me Time'],['lists','🛒','Shopping'],['more','✨','More']];
@@ -1451,7 +1460,7 @@ function render(){
   if(animTab){animTab=false}
   if(lastAdd){const b=document.querySelector('[data-pop="'+lastAdd+'"]'),r=b&&b.closest('.row');if(r)r.classList.add('slidein');lastAdd=null}
   if(act){const e=document.getElementById(act);if(e&&e.focus&&e.id.indexOf('mic-')!==0){e.focus();if(e.type==='text'&&e.setSelectionRange){try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}}}
-  $('#tabs').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="tab='${t[0]}';animTab=true;homeOpen=null;tasksAll=false;window.scrollTo(0,0);render()"><span>${t[1]}</span>${t[2]}</button>`).join('');
+  $('#tabs').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="tab='${t[0]}';animTab=true;homeOpen=null;meOpen=null;themesOpen=false;tasksAll=false;window.scrollTo(0,0);render()"><span>${t[1]}</span>${t[2]}</button>`).join('');
 }
 
 
