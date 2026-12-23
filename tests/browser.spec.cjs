@@ -172,12 +172,12 @@ test('grocery input clears only after a successful save',async({page})=>{
  await page.evaluate(()=>window.__restoreSetItem());
 });
 
-test('home tiles open one at a time, prayer listed before check-in',async({page})=>{
+test('home tiles open one at a time',async({page})=>{
  await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto('http://127.0.0.1:8080/');
  const ids=await page.locator('.home-tile').evaluateAll(e=>e.map(x=>x.dataset.tile));
- expect(ids).toEqual(['notes','prayer','feel','capture','boost','pills']);
- for(const [id,sel] of [['notes','.md11-grid'],['prayer','.bloom-home-faith'],['feel','.bloom-journey'],['capture','#bloom-inbox-input'],['boost','.moti'],['pills','.bg-pills']]){
+ expect(ids).toEqual(['feel','capture','boost','verse','pills']);
+ for(const [id,sel] of [['verse','.md11-verse'],['feel','.bloom-journey'],['capture','#bloom-inbox-input'],['boost','.moti'],['pills','.bg-pills']]){
   await page.locator('#tile-'+id).click();
   await expect(page.locator('.home-panel')).toHaveCount(1);
   await expect(page.locator('.home-panel '+sel)).toHaveCount(1);
@@ -188,11 +188,28 @@ test('home tiles open one at a time, prayer listed before check-in',async({page}
  await page.locator('#tile-pills').click();await expect(page.locator('.home-panel')).toHaveCount(0);
 });
 
+test('prayer and notes are always open on Home',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('http://127.0.0.1:8080/');
+ for(const th of ['blossom','xmas-rose','xmas-midnight']){
+  await page.evaluate(t=>{S.notes=[{id:'u',text:'Not pinned',color:'#ffd1dc',pin:false,img:''},{id:'q',text:'<b>Pinned</b>',color:'#fff3a8',pin:true,img:''}];homeOpen=null;tab='today';setBloomTheme(t)},th);
+  await expect(page.locator('.bloom-home-faith')).toBeVisible();
+  await expect(page.locator('.bloom-home-faith')).toContainText('Amen.');
+  await expect(page.locator('.home-note')).toHaveCount(2);
+  await expect(page.locator('.home-note').first()).toContainText('<b>Pinned</b>');
+ }
+ await page.locator('.home-note .hn-text').first().click();await expect(page.locator('#mnt')).toHaveValue('<b>Pinned</b>');
+ await page.evaluate(()=>closeModal());
+ await page.locator('.home-note .hn-done').first().click();await expect(page.locator('.home-note')).toHaveCount(1);
+ await page.getByText('Completed (1)').click();await page.getByRole('button',{name:'Restore'}).click();
+ await expect(page.locator('.home-note')).toHaveCount(2);
+});
+
 test('Home stays short, keeps untaken pills in view and never hides jobs silently',async({page})=>{
  await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto('http://127.0.0.1:8080/');
  for(const th of ['blossom','xmas-rose','xmas-midnight']){await page.evaluate(t=>setBloomTheme(t),th);
-  expect(await page.evaluate(()=>document.body.scrollHeight)).toBeLessThan(844*1.5)}
+  expect(await page.evaluate(()=>document.body.scrollHeight)).toBeLessThan(844*2)}
  await page.evaluate(()=>{S.pills=[{id:'p1',name:'Tablet',time:'23:59',doneOn:''}];S.tasks=Array.from({length:8},(_,i)=>({id:'j'+i,t:'Job '+i,date:todayStr(),rep:'',time:'',done:false}));render()});
  await expect(page.locator('.bg-pills')).toBeVisible();
  await expect(page.locator('.bg-today-tasks .row')).toHaveCount(5);
