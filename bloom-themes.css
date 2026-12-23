@@ -658,3 +658,4 @@ body.dark #app#app .bg-calendar .bg-day:not(.bg-health,.bg-family,.bg-personal,.
 @media(max-width:350px){.check-in .md131-moods{grid-template-columns:repeat(2,minmax(0,1fr))}}
 body:not(.dark) #app .card:not(.bg-verse) .bloom-prayer-badge{color:var(--ink)!important}
 #app .md131-surprise p,#app .md131-surprise,#app .md131-entry span{color:#fff!important}#app#app .md131-panel .md131-entry{background:rgba(20,8,18,.16)}#app#app .md131-surprise{background:rgba(20,8,18,.16)}
+.home-tile{padding:10px 8px 10px 10px;column-gap:7px}.home-tile b{font-size:.82em;letter-spacing:-.005em}
