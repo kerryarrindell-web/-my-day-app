@@ -1,5 +1,5 @@
 /* My Day in bloom: replaces how the app looks and moves. Saving, reminders, parsing and backups stay in index.html.
-   Uses the same saved data (S / myday-v1) and adds nothing to it. */
+   Uses the same saved data (S / myday-v1) and adds one optional choice: settings.motion ('gentle'). */
 (()=>{
 /* ---------- drawing ---------- */
 const PET='M0 4C-20-10-33-44-17-68C-12-76-5-76 0-67C5-76 12-76 17-68C33-44 20-10 0 4Z';
@@ -36,7 +36,7 @@ function morph(a,b){
   while(cur){const x=cur.nextSibling;cur.remove();cur=x}
 }
 const movers=()=>[...document.querySelectorAll('[data-flip]>*')].filter(kid);
-let shown='',launch=reduceMotion?1:0;const places={};
+let arrive=null,shown='',launch=reduceMotion?1:0;const places={};
 const screenId=()=>tab+(tab==='me'?':'+meSection:tab==='lists'?':'+curList:'');
 const ORD=['today','lists','appts','me','notes','more'];
 render=function(){
@@ -53,19 +53,55 @@ render=function(){
       else e.animate([{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'none'}],{duration:340,easing:'cubic-bezier(.3,1.45,.5,1)'})});
   }else{
     const from=ORD.indexOf(tab)>=ORD.indexOf(shown.split(':')[0])?22:-22;app.innerHTML=html;
-    if(shown&&!reduceMotion)app.firstElementChild.animate([{opacity:0,transform:`translate3d(${from}px,0,0)`},{opacity:1,transform:'none'}],{duration:360,easing:'cubic-bezier(.22,.8,.24,1)'});
-    shown=id;const on=app.querySelector('.seg2 [aria-pressed=true]');if(on)on.parentNode.scrollLeft=on.offsetLeft-on.parentNode.offsetLeft-60}
+    const first=!shown;
+    shown=id;const on=app.querySelector('.seg2 [aria-pressed=true]');if(on)on.parentNode.scrollLeft=on.offsetLeft-on.parentNode.offsetLeft-60;arrive=()=>enter(app.firstElementChild,from,first)}
   if(act&&document.activeElement===document.body){const e=document.getElementById(act);if(e&&app.contains(e))e.focus({preventScroll:true})}
-  lastAdd=null;nav();if(tab==='today')stem();
+  document.body.classList.toggle('still',S.settings.motion==='gentle');lastAdd=null;nav();air();if(tab==='today')stem();if(arrive){const f=arrive;arrive=null;f()}
   const meta=document.querySelector('meta[name=theme-color]');if(meta)meta.content=getComputedStyle(document.body).getPropertyValue('--g').trim();
 };
 function nav(){const at=tab==='notes'?'today':tab,b=(t,n)=>`<button class="t${at===t?' on':''}" ${at===t?'aria-current="page"':''} onclick="flGo('${t}')">${ic(IC[t])}${n}</button>`;
   const h=b('today','Today')+b('lists','Lists')+`<button id="hd-add" onclick="flAdd()" aria-label="Add anything">${ic(IC.plus)}</button>`+b('appts','Calendar')+b('me','Me');
-  const n=$('#tabs'),t=document.createElement('nav');t.innerHTML=h;[...t.children].forEach((c,i)=>n.children[i]?morph(n.children[i],c):n.appendChild(c.cloneNode(true)))}
+  const n=$('#tabs'),t=document.createElement('nav');t.innerHTML=h;[...t.children].forEach((c,i)=>n.children[i]?morph(n.children[i],c):n.appendChild(c.cloneNode(true)));
+  const on=n.querySelector('.t.on');n.style.setProperty('--seen',on?1:0);if(on)n.style.setProperty('--at',on.offsetLeft+on.offsetWidth/2+'px')}
 window.flGo=t=>{if(t===tab&&!(t==='me'&&meSection!=='home')){scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'});return}
   places[screenId()]=scrollY;homeOpen=null;meOpen=null;tasksAll=false;if(t==='me')meSection='home';tab=t;render();scrollTo(0,places[screenId()]||0)};
 
 /* ---------- movement ---------- */
+const SPR='cubic-bezier(.3,1.45,.5,1)',OUT='cubic-bezier(.22,.8,.24,1)',live=()=>!reduceMotion&&S.settings.motion!=='gentle';
+window.flMotion=m=>{S.settings.motion=m;save();render()};
+/* Things arrive the way they would in a garden: stems grow, buds pop, notes are stuck on, bands slide over. */
+const up=[{opacity:0,transform:'translate3d(0,34px,0)'},{opacity:1,transform:'none'}];
+function enter(scr,from,first){if(reduceMotion)return;if(S.settings.motion==='gentle'){scr.animate([{opacity:0,transform:`translate3d(${from}px,0,0)`},{opacity:1,transform:'none'}],{duration:360,easing:OUT});return}
+  const go=(e,k,d,ms=620,ease=OUT)=>e&&e.animate(k,{duration:ms,delay:d,easing:ease,fill:'backwards'});
+  const all=(q,k,d,step,ms,ease,root=scr)=>[...root.querySelectorAll(q)].slice(0,16).map((e,i)=>go(e,typeof k==='function'?k(i):k,d+i*step,ms,ease));
+  if(tab==='today'){const t=first?350:0;all('.hero .w',[{opacity:0,transform:'translate3d(0,.7em,0) rotate(5deg)'},{opacity:1,transform:'none'}],t,110,800,SPR);go(scr.querySelector('.date'),up,t);go(scr.querySelector('.say'),up,t+300);
+    const big=scr.querySelector('.big');go(big,[{opacity:0,scale:.3},{opacity:1,scale:1}],0,1100,SPR);
+    all('.jobs .chk',[{scale:0},{scale:1}],t+420,130,700,SPR);all('.jobs .txt',[{opacity:0,transform:'translate3d(-22px,0,0)'},{opacity:1,transform:'none'}],t+470,130);
+    const p=$('#stem')&&[...$('#stem').querySelectorAll('path')],line=p&&p.find(x=>!x.classList.contains('lf'));if(line){const n=line.getTotalLength();line.animate([{strokeDasharray:n+' '+n,strokeDashoffset:n},{strokeDasharray:n+' '+n,strokeDashoffset:0}],{duration:1500,delay:t,easing:'cubic-bezier(.4,.1,.3,1)',fill:'backwards'});p.filter(x=>x!==line).forEach((x,i)=>go(x,[{opacity:0},{opacity:1}],t+420+i*160,300))}
+    flyIn(t+900)}
+  else{go(scr.querySelector('.top'),[{opacity:0,transform:`translate3d(${from*2}px,0,0)`},{opacity:1,transform:'none'}],0);all('.mood,.looks button',[{opacity:0,transform:'translate3d(0,30px,0) scale(.6)'},{opacity:1,transform:'none'}],60,65,700,SPR);all('.items .row',[{opacity:0,transform:'translate3d(0,26px,0)'},{opacity:1,transform:'none'}],80,50);all('.items .chk',[{scale:0},{scale:1}],160,50,600,SPR);all('.day',[{opacity:0,scale:.5},{opacity:1,scale:1}],40,16,420,SPR);all('.seg2',[{opacity:0,transform:`translate3d(${from*3}px,0,0)`},{opacity:1,transform:'none'}],40,0)}
+  /* below the fold: wait, held at the first frame, until she scrolls there */
+  const later=(box,make)=>{if(!box)return;const an=make().flat().filter(Boolean);an.forEach(a=>a.pause());const io=new IntersectionObserver(x=>{if(x.some(y=>y.isIntersecting)){io.disconnect();an.forEach(a=>a.play())}},{rootMargin:'0px 0px -7% 0px'});io.observe(box)};
+  const kids=(b,k,s=80)=>[...b.children].filter(e=>!e.matches('svg')).slice(0,14).map((e,i)=>go(e,k,i*s));
+  scr.querySelectorAll('.pray').forEach(b=>later(b,()=>kids(b,[{opacity:0,transform:'translate3d(0,30px,0)'},{opacity:1,transform:'none'}],150)));
+  scr.querySelectorAll('.board').forEach(b=>later(b,()=>[...b.children].slice(0,8).map((e,i)=>go(e,[{opacity:0,transform:`translate3d(${i%2?40:-40}px,-46px,0) rotate(${i%2?14:-14}deg) scale(1.15)`},{opacity:1,transform:'none'}],i*120,720,SPR))));
+  scr.querySelectorAll('.week,.meadow').forEach(b=>later(b,()=>[...b.children].map((e,i)=>[go(e.querySelector('i'),[{transform:'scaleY(0)',transformOrigin:'50% 100%'},{transform:'none',transformOrigin:'50% 100%'}],i*70,700),go(e.querySelector('svg'),[{opacity:0,scale:0,translate:'0 40px'},{opacity:1,scale:1,translate:'0 0'}],120+i*70,900,SPR)])));
+  scr.querySelectorAll('.cat-grid,.needs').forEach(b=>later(b,()=>[...b.children].slice(0,16).map((e,i)=>go(e,[{opacity:0,scale:.6},{opacity:1,scale:1}],i*40,520,SPR))));
+  scr.querySelectorAll('.lines').forEach(b=>later(b,()=>kids(b,[{opacity:0,transform:'translate3d(36px,0,0)'},{opacity:1,transform:'none'}],70)));
+  scr.querySelectorAll('.bg-coming-up,.breathe,.band>h2').forEach(b=>later(b,()=>b.children.length?kids(b,up,90):[go(b,up,0)]))}
+/* petals drift past behind the page; fireflies come out for Midnight Plum; Christmas has its snow */
+function air(){let a=$('#air');const k=!live()||isXmasTheme()?'':S.settings.dark?'glow':'petal';if((a?a.dataset.k:'')===k)return;if(a)a.remove();if(!k)return;a=document.createElement('div');a.id='air';a.dataset.k=k;a.setAttribute('aria-hidden','true');
+  a.innerHTML=Array.from({length:k==='glow'?9:7},(_,i)=>{const x=(i*31+12)%96,s=k==='glow'?12+i%3*5:13+i%3*6;return k==='glow'?`<b class="glow" style="width:${s}px;height:${s}px;--x:${x}vw;--y:${18+(i*23)%74}vh;animation-delay:${-i*1.7}s,${-i*.8}s"></b>`:`<b style="width:${s}px;--x:${x+8}vw;opacity:${.5+i%3*.16};animation-duration:${13+i%4*4}s;animation-delay:${-i*3.1}s">${svg(`<path d="${PET}" fill="var(--p${2+i%2})"/>`,'-36 -80 72 88')}</b>`}).join('');document.body.prepend(a)}
+/* the butterfly rests on her flower and visits each job she finishes */
+const WING='<svg viewBox="0 0 21 40" aria-hidden="true"><path d="M21 19C16 4 4-1 1 5C-2 12 5 21 21 21Z" fill="var(--pollen)"/><path d="M21 20C10 19 3 25 5 32C7 40 18 36 21 23Z" fill="var(--p1)"/><circle cx="7" cy="9" r="2.6" fill="var(--p3)"/><circle cx="11" cy="29" r="2.200" fill="var(--p3)"/></svg>',FLY=`<u>${WING}</u><s></s><u>${WING}</u>`;
+let flying=null;const spot=e=>{const p=$('#plant').getBoundingClientRect(),r=e.getBoundingClientRect();return[r.left-p.left+r.width/2-22,r.top-p.top+r.height/2-20]};
+const rest=()=>{const b=$('#big');return[b.offsetLeft+b.offsetWidth*.17-14,b.offsetTop+b.offsetHeight*.2]},T=(x,y,r)=>({transform:`translate3d(${x}px,${y}px,0) rotate(${r}deg)`});
+function fly(pts,ms,delay=0){const f=$('#fly');if(!f||!live())return;if(flying)flying.cancel();f.classList.add('go');const last=pts[pts.length-1];f.style.transform=T(...last).transform;const a=flying=f.animate(pts.map(p=>Object.assign(T(...p),{easing:'ease-in-out'})),{duration:ms,delay,fill:'backwards'});a.onfinish=()=>{f.classList.remove('go');if(flying===a)flying=null}}
+function flyIn(d){const [x,y]=rest(),w=innerWidth;fly([[-60,250,60],[w*.22,150,35],[w*.5,215,70],[w*.62,70,-10],[x+14,y-26,-20],[x,y,-24]],3000,d)}
+function flyTo(b){const f=$('#fly');if(!f)return;const [x,y]=rest(),[a,c]=spot(b),m=(y+c)/2;fly([[x,y,-24],[x-50,m-50,-70],[a+80,c-46,-90],[a+6,c-20,-30],[a+6,c-26,-24],[a+100,c-80,60],[x-34,m-30,40],[x,y,-24]],3100)}
+function sparks(x,y,n){if(reduceMotion)return;for(let i=0;i<n;i++){const s=document.createElement('div');s.className='spark';s.innerHTML=svg(`<path d="${PET}" fill="var(--p${2+i%2})"/>`,'-36 -80 72 88');document.body.appendChild(s);const a=i/n*6.283+Math.random()*.5,r=46+Math.random()*44,X=x-7,Y=y-9;s.animate([{transform:`translate3d(${X}px,${Y}px,0) rotate(${a*57+90}deg) scale(.3)`,opacity:1},{transform:`translate3d(${X+Math.cos(a)*r}px,${Y+Math.sin(a)*r}px,0) rotate(${a*57+150}deg) scale(1)`,opacity:1,offset:.45,easing:'ease-in'},{transform:`translate3d(${X+Math.cos(a)*r*1.25}px,${Y+Math.sin(a)*r+70}px,0) rotate(${a*57+290}deg) scale(.7)`,opacity:0}],{duration:1000+Math.random()*400,easing:'cubic-bezier(.1,.8,.3,1)'}).onfinish=()=>s.remove()}}
+const oldToggle=toggleTask;toggleTask=(id,ds)=>{const t=S.tasks.find(x=>x.id===id);oldToggle(id,ds);if(tab==='today'&&t&&isDone(t,ds)&&live()){const b=document.querySelector(`.jobs [data-pop="${CSS.escape(id)}"]`),g=$('#big');if(b){b.animate([{scale:.6},{scale:1.45,offset:.4},{scale:1}],{duration:750,easing:'ease-out'});if(scrollY<innerHeight*.6)flyTo(b)}if(g)g.animate([{scale:1},{scale:1.13,offset:.35},{scale:.97,offset:.7},{scale:1}],{duration:1000,easing:'ease-in-out'})}};
+document.addEventListener('click',e=>{if(e.target.closest('#big')&&live()){const r=$('#big').getBoundingClientRect();$('#big').animate([{rotate:'0deg'},{rotate:'14deg'},{rotate:'-10deg'},{rotate:'5deg'},{rotate:'0deg'}],{duration:1100,easing:'ease-in-out'});petals(9,r.left+r.width/2,r.top+r.height/2)}});
 finish=function(id,ticked){clearTimeout(renderT);const b=id&&document.querySelector(`[data-pop="${CSS.escape(id)}"]`);
   if(!b||reduceMotion||tab!=='lists')return render();
   b.querySelector('.fl').style.setProperty('--o',ticked?1:0);b.closest('.row').classList.toggle('done',!!ticked);renderT=setTimeout(render,520)};
@@ -74,11 +110,12 @@ function petals(n,x,y){if(reduceMotion||S.settings.cheer===false)return;for(let 
   f.animate([{transform:`translate3d(${X}px,${y}px,0) rotate(${r}deg)`,opacity:0},{opacity:1,offset:.1},{transform:`translate3d(${X+dx*.6}px,${y+(h-y)*.45}px,0) rotate(${r+200}deg)`,offset:.55},{transform:`translate3d(${X+dx}px,${h}px,0) rotate(${r+420}deg)`,opacity:.9}],{duration:2400+Math.random()*1700,delay:i*70,easing:'cubic-bezier(.4,.1,.7,.9)',fill:'backwards'}).onfinish=()=>f.remove()}}
 celebrate=function(kind){if(S.settings.cheer===false)return;const big=kind!=='one';
   if(big){const b=$('#big'),r=b&&b.getBoundingClientRect(),up=r&&r.bottom>80;petals(14,up?r.left+r.width/2:innerWidth/2,up?r.top+r.height/2:40)}
+  sparks(lastClick.x,lastClick.y,big?14:8);
   try{if(navigator.vibrate)navigator.vibrate(big?[20,40,20]:12)}catch(e){}
   const c=$('#cheer');c.innerHTML=`<span class="${big?'big':''}">${esc(strip(cheerMsg(kind)))}</span>`;clearTimeout(cheerT);cheerT=setTimeout(()=>{c.innerHTML=''},big?3600:2200)};
 meCelebrate=function(){celebrate('one');petals(6,lastClick.x,Math.max(40,lastClick.y-20))};
 const oldToast=toast;toast=(m,u)=>{$('#cheer').innerHTML='';oldToast(strip(m),u)};
-const oldModal=openModal;openModal=h=>oldModal(tidy(h).replace(/color:#1a56c4/g,'color:var(--pri)').replace(/<label>Glass effects<\/label><div class="seg">.*?<\/div>/s,'').replace('📌 Keep at','Keep at').replace('All themes live under More.','All looks are behind the flower button.'));
+const oldModal=openModal;openModal=h=>{const was=!$('#modalwrap').hidden;oldModal(tidy(h).replace(/color:#1a56c4/g,'color:var(--pri)').replace(/<label>Glass effects<\/label><div class="seg">.*?<\/div>/s,'').replace('📌 Keep at','Keep at').replace('All themes live under More.','All looks are behind the flower button.'));if(!was&&!reduceMotion){const f=$('#modal form');[...$('#modal').children].flatMap(e=>e===f?[...f.children]:[e]).slice(0,14).forEach((e,i)=>e.animate([{opacity:0,transform:'translate3d(0,26px,0)'},{opacity:1,transform:'none'}],{duration:460,delay:90+i*34,easing:SPR,fill:'backwards'}))}};
 micBtn=t=>SR?`<button type="button" class="mic" id="mic-${t}" onclick="mic('${t}')" aria-label="Speak">${ic(IC.mic)}</button>`:'';
 renderBanner=function(){$('#banner').innerHTML=alerts.map(a=>`<div class="alert" role="alert"><b>${esc(a.title.replace(/^(⏰|💊|📅)\s/u,''))}</b>${esc(a.body)}<div class="acts">${a.tid?`<button onclick="bnDone('${a.key}')">Done</button>`:''}<button onclick="bnSnooze('${a.key}')">Snooze 10 min</button><button onclick="bnOk('${a.key}')">OK</button></div></div>`).join('')};
 
@@ -107,8 +144,8 @@ vToday=function(){
   if(S.settings.moti!==false)more.push(['boost','A little boost','For today',()=>tidy(motiCard())]);
   if(S.settings.v11verse!==false&&ext.verseCard)more.push(['verse','Verse of the day','Copy or share',()=>tidy(ext.verseCard())]);
   if(!due)more.push(['pills','Pill reminders',pills.length?'All taken today':'Set one up',vPills]);
-  return `<div class="plant" id="plant"><svg class="stem" id="stem" data-own aria-hidden="true"></svg>
-  <div class="hero"><p class="date" id="dt">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</p>${c?`<p class="meta xmas-countdown">${esc(c.title)}</p>`:''}<h1 id="hi">${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}${S.name?', '+esc(S.name):''}</h1><p class="say" aria-live="polite">${say}</p><div class="big" id="big" aria-hidden="true">${svg(peony(o),'-100 -100 200 200')}</div></div>
+  return `<div class="plant" id="plant"><div class="fly" id="fly" data-own aria-hidden="true">${FLY}</div><svg class="stem" id="stem" data-own aria-hidden="true"></svg>
+  <div class="hero"><p class="date" id="dt">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</p>${c?`<p class="meta xmas-countdown">${esc(c.title)}</p>`:''}<h1 id="hi">${((h<12?'Good morning':h<18?'Good afternoon':'Good evening')+(S.name?', '+S.name:'')).split(' ').map(w=>`<span class="w">${esc(w)}</span>`).join(' ')}</h1><p class="say" aria-live="polite">${say}</p><div class="big" id="big" aria-hidden="true">${svg(peony(o),'-100 -100 200 200')}</div></div>
   <ul class="jobs bg-today-tasks" data-flip>${show.map(t=>vJob(t,td)).join('')}</ul>
   <div class="jobadd">${all.length>7?`<button class="lnk" onclick="tasksAll=!tasksAll;render()">${tasksAll?'Show fewer':'Show '+(all.length-7)+' more'}</button>`:''}
     <div class="add"><input id="nt" aria-label="Add a job" placeholder="Add a job" onkeydown="if(event.key==='Enter')addTask()" autocomplete="off" enterkeyhint="done">${micBtn('nt')}<button class="btn" onclick="addTask()">Add</button></div>
@@ -144,7 +181,7 @@ vLists=function(){
   if(curList==='meals')return top('Meals','Plan the week, then send it to Groceries.')+listTabs(curList)+vMeals();
   if(curList==='routines')return top('Routines','They start fresh every day.')+listTabs(curList)+rtCard();
   const l=curL(),open=l.items.filter(i=>!i.done),done=l.items.filter(i=>i.done);
-  const row=i=>`<li class="row${i.done?' done':''}" data-sw="i:${i.id}"><button class="chk" data-pop="${i.id}" aria-pressed="${!!i.done}" onclick="toggleItem('${i.id}')" aria-label="Tick ${esc(i.t)}">${bud(i.done)}</button><button class="txt plain" onclick="toggleItem('${i.id}')">${esc(i.t)}</button>${X(`delItem('${i.id}')`,'Remove '+esc(i.t))}</li>`;
+  const row=i=>`<li class="row${i.done?' done':''}" data-sw="i:${i.id}"><button class="chk" data-pop="${i.id}" aria-pressed="${!!i.done}" onclick="toggleItem('${i.id}')" aria-label="Tick ${esc(i.t)}">${bud(i.done)}</button><button class="txt plain" onclick="toggleItem('${i.id}')"><b>${esc(i.t)}</b></button>${X(`delItem('${i.id}')`,'Remove '+esc(i.t))}</li>`;
   return top(esc(l.name),l.items.length?open.length?plural(open.length,'thing')+' still to '+(l.id==='todo'?'do.':'get.'):'All done.':'')+listTabs(l.id)+`
   <div class="pad" style="padding-top:.6rem"><div class="add"><input id="ni" aria-label="Add items" placeholder="Milk, nappies, bread" onkeydown="if(event.key==='Enter')addItem()" autocomplete="off" enterkeyhint="done">${micBtn('ni')}<button class="btn" onclick="addItem()">Add</button></div></div>
   <ul class="items bg-active-list" data-flip>${open.map(row).join('')}${done.length?`<li class="got" data-k="got">${l.id==='todo'?'Finished':'In the basket'}</li>${done.map(row).join('')}`:''}</ul>${l.items.length?'':'<p class="empty pad">Nothing here yet. Type or say what you need.</p>'}
@@ -156,7 +193,7 @@ quickCard=function(l){const have=new Set(l.items.filter(i=>!i.done).map(i=>i.t.t
 vXmasGifts=function(){const g=S.xmasGifts||[],rows=[...g.filter(x=>!x.done),...g.filter(x=>x.done)];return `<div class="pad"><label for="xg-name">Gift</label><input id="xg-name" maxlength="120" placeholder="Soft blanket" autocomplete="off"><div class="grid2"><div><label for="xg-for">For</label><input id="xg-for" maxlength="80" placeholder="Mum" autocomplete="off"></div><div><label for="xg-cost">Cost, if you like</label><input id="xg-cost" maxlength="24" placeholder="£15" autocomplete="off"></div></div><button class="btn wide" style="margin-top:1.1rem" onclick="addGift()">Add gift</button></div>
   <ul class="items" data-flip>${rows.map(x=>`<li class="row${x.done?' done':''}" data-k="gift-${x.id}"><button class="chk" aria-pressed="${!!x.done}" onclick="toggleGift('${x.id}')" aria-label="Mark ${esc(x.t)} ${x.done?'not purchased':'purchased'}">${bud(x.done)}</button><button class="txt xmas-gift-row" onclick="giftModal('${x.id}')"><b>${esc(x.t)}</b><small>${x.for?'For '+esc(x.for):'Add who it’s for'}${x.cost?', '+esc(x.cost):''}</small></button>${X(`delGift('${x.id}')`,'Delete '+esc(x.t))}</li>`).join('')}</ul>${g.length?'':'<p class="empty pad">No gifts yet.</p>'}`};
 vMeals=function(){return `<div class="pad">${Array.from({length:7},(_,i)=>{const d=addDays(todayStr(),i),m=S.meals[d]||{t:'',ing:''},n=i===0?'Today':i===1?'Tomorrow':pd(d).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});return `<div class="meal" data-k="meal-${d}"><b>${n}</b><input aria-label="Dinner, ${n}" placeholder="What’s for dinner?" value="${esc(m.t)}" onchange="mealSet('${d}','t',this.value)"><input aria-label="Ingredients, ${n}" placeholder="Ingredients, with commas between" value="${esc(m.ing)}" onchange="mealSet('${d}','ing',this.value)"><div class="acts"><button class="a-cal" onclick="mealAdd('${d}',this)">Add to Groceries</button></div></div>`}).join('')}<button class="btn wide" style="margin-top:1.4rem" onclick="mealAddAll()">Add the whole week to Groceries</button></div>`};
-rtCard=function(){const lg=S.rlog[todayStr()]||{};return `<div class="rt rt-card">${lines(S.routines.map(r=>{const n=r.items.length,d=r.items.filter(i=>lg[i.id]).length;return ['rt-'+r.id,r.name,n&&d===n?'All done':d+' of '+n,()=>r.items.map(i=>`<div class="row${lg[i.id]?' done':''}" data-sw="r:${i.id}"><button class="chk" data-pop="${i.id}" aria-pressed="${!!lg[i.id]}" onclick="rtTick('${i.id}')" aria-label="Tick ${esc(i.t)}">${bud(lg[i.id])}</button><button class="txt plain" onclick="rtTick('${i.id}')">${esc(i.t)}</button></div>`).join('')+`<button class="lnk" onclick="rtModal('${r.id}')">Edit steps</button>`]}),openRt?'rt-'+openRt:null,'flRt')}<button class="lnk" onclick="rtModal()">New routine</button></div>`};
+rtCard=function(){const lg=S.rlog[todayStr()]||{};return `<div class="rt rt-card">${lines(S.routines.map(r=>{const n=r.items.length,d=r.items.filter(i=>lg[i.id]).length;return ['rt-'+r.id,r.name,n&&d===n?'All done':d+' of '+n,()=>r.items.map(i=>`<div class="row${lg[i.id]?' done':''}" data-sw="r:${i.id}"><button class="chk" data-pop="${i.id}" aria-pressed="${!!lg[i.id]}" onclick="rtTick('${i.id}')" aria-label="Tick ${esc(i.t)}">${bud(lg[i.id])}</button><button class="txt plain" onclick="rtTick('${i.id}')"><b>${esc(i.t)}</b></button></div>`).join('')+`<button class="lnk" onclick="rtModal('${r.id}')">Edit steps</button>`]}),openRt?'rt-'+openRt:null,'flRt')}<button class="lnk" onclick="rtModal()">New routine</button></div>`};
 window.flRt=id=>rtOpen(id.slice(3));
 
 /* ---------- calendar ---------- */
@@ -211,7 +248,7 @@ window.flBreathe=(mins,from)=>{const c=document.createElement('div');c.id='calm'
 /* ---------- looks and settings ---------- */
 const FL={blossom:['#f9dde5','#f194b3','#c93a6b'],lavender:['#e6dff6','#b79ce6','#7a52c0'],sage:['#dbe9dc','#f6c3d2','#d5668a'],peach:['#fde0c8','#f7a27c','#d85a34'],midnight:['#2a1230','#e88bab','#a53a66'],'xmas-rose':['#f8dce0','#d9657d','#97213f'],'xmas-enchanted':['#dde9d9','#da5561','#9d2031'],'xmas-midnight':['#123b2c','#dc5464','#9c1f36']};
 vMore=function(){const cur=bloomThemeId(),card=t=>`<button type="button" class="bloom-theme-card" aria-pressed="${t.id===cur}" onclick="setBloomTheme('${t.id}')"><span style="background:${FL[t.id][0]};--p2:${FL[t.id][1]};--p3:${FL[t.id][2]}">${svg(blossom(1,false))}</span>${esc(t.label)}</button>`,T=Object.values(BLOOM_THEMES);
-  return top('Make it yours','Your choice is saved on this phone.')+`<section class="pad"><div class="looks">${T.map(card).join('')}</div>${isXmasTheme()?`<div class="seg xmas-fx-toggle" role="group" aria-label="Falling snow"><button type="button" class="${xmasFxOn()?'on':''}" onclick="setXmasFx(true)">Falling snow</button><button type="button" class="${xmasFxOn()?'':'on'}" onclick="setXmasFx(false)">Calm</button></div>`:''}</section>
+  return top('Make it yours','Your choice is saved on this phone.')+`<section class="pad"><div class="looks">${T.map(card).join('')}</div>${isXmasTheme()?`<div class="seg xmas-fx-toggle" role="group" aria-label="Falling snow"><button type="button" class="${xmasFxOn()?'on':''}" onclick="setXmasFx(true)">Falling snow</button><button type="button" class="${xmasFxOn()?'':'on'}" onclick="setXmasFx(false)">Calm</button></div>`:''}<h2 style="margin-top:1.8rem">Movement</h2><div class="seg" role="group" aria-label="Movement"><button type="button" class="${S.settings.motion!=='gentle'?'on':''}" onclick="flMotion('')">Lively</button><button type="button" class="${S.settings.motion==='gentle'?'on':''}" onclick="flMotion('gentle')">Gentle</button></div>${reduceMotion?'<p class="meta" style="margin-top:.6rem">Your phone has animations turned off, so My Day keeps still. Battery saver can do this too.</p>':''}</section>
   <section class="sec">${lines([['settings','Settings','Name, text size, backup',null,'openSettings()'],['allnotes','All notes','',null,'MyDay11.notes()'],['routines','Routines','',null,"tab='lists';curList='routines';render();scrollTo(0,0)"]],null,'')}</section>`};
 
 /* ---------- add anything ---------- */
