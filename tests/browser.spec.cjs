@@ -1,7 +1,10 @@
 const {test,expect}=require('@playwright/test');
+/* Home shows today's jobs in full; other sections are tiles that open on tap. */
+const openTile=(page,id)=>page.evaluate(t=>{const s=document.getElementById('myday-opening');if(s)s.hidden=true;tab='today';homeOpen=t;render()},id);
 test('mobile home and faith navigation render without runtime errors',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:8080/');
+ await openTile(page,'feel');
  await expect(page.locator('#app')).toContainText('How are you feeling?');
  await page.evaluate(()=>{tab='me';render()});
  await expect(page.getByText('My faith & prayers',{exact:true})).toBeVisible();
@@ -14,8 +17,10 @@ test('mobile home and faith navigation render without runtime errors',async({pag
 });
 test('energy selection persists across reload',async({page})=>{
  await page.goto('http://127.0.0.1:8080/');
+ await openTile(page,'feel');
  await page.getByRole('button',{name:'Tired',exact:true}).first().click();
  await page.reload();
+ await openTile(page,'feel');
  await expect(page.getByRole('button',{name:'Tired',exact:true}).first()).toHaveAttribute('aria-pressed','true');
 });
 
@@ -24,9 +29,11 @@ test('offline shell reload preserves energy and prayer',async({page,context})=>{
  await page.evaluate(async()=>{await navigator.serviceWorker.ready});
  await page.reload();
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+ await openTile(page,'feel');
  await page.getByRole('button',{name:'Tired',exact:true}).first().click();
  await context.setOffline(true);
  await page.reload();
+ await openTile(page,'feel');
  await expect(page.getByRole('button',{name:'Tired',exact:true}).first()).toHaveAttribute('aria-pressed','true');
  await page.evaluate(()=>{tab='me';meNavigate('faith')});
  await expect(page.locator('.bloom-daily-prayer')).toContainText('Amen.');
@@ -36,14 +43,17 @@ test('day and night hero and verse gradients match',async({page})=>{
  for(const dark of [false,true]){
  await page.evaluate(d=>{S.settings.dark=d;S.settings.theme=d?'midnight':'blossom';render()},dark);
  const hero=await page.locator('.bg-home-hero').first().evaluate(e=>getComputedStyle(e).backgroundImage);
+ await openTile(page,'prayer');
  const verse=await page.locator('.bg-verse').first().evaluate(e=>getComputedStyle(e).backgroundImage);
  expect(hero).toEqual(verse);
+ await openTile(page,'feel');
  expect(await page.locator('.bloom-journey').first().evaluate(e=>getComputedStyle(e).boxShadow)).not.toBe('none');
  }
 });
 
 test('LED glow is restricted to night mode',async({page})=>{
  await page.goto('http://127.0.0.1:8080/');
+ await openTile(page,'feel');
  const card=page.locator('.bloom-journey').first();
  await page.evaluate(()=>{S.settings.dark=false;S.settings.theme='blossom';render()});
  const day=await card.evaluate(e=>getComputedStyle(e).boxShadow);
@@ -66,10 +76,9 @@ test('LED glow is restricted to night mode',async({page})=>{
 
 test('inbox converts a thought into a pinned sticky note',async({page})=>{
  await page.goto('http://127.0.0.1:8080/');
- await page.locator('.bloom-inbox summary').first().click();
+ await openTile(page,'capture');
  await page.locator('#bloom-inbox-input').fill('Synthetic reminder');
  await page.locator('.bloom-inbox').first().getByRole('button',{name:'Save',exact:true}).click();
- await page.locator('.bloom-inbox summary').first().click();
  await page.locator('.bloom-inbox').first().getByRole('button',{name:'Sticky note',exact:true}).click();
  expect(await page.evaluate(()=>S.notes.some(n=>n.text==='Synthetic reminder'&&n.pin))).toBe(true);
  await page.reload();
@@ -107,6 +116,7 @@ test('rapid navigation settles without persistent screen animation',async({page}
  await page.goto('http://127.0.0.1:8080/');
  await page.evaluate(()=>{for(const t of ['me','appts','lists','today','me','today']){tab=t;render()}});
  await page.waitForFunction(()=>document.querySelector('#app').getAnimations().every(a=>a.playState!=='running'));
+ await openTile(page,'feel');
  await expect(page.locator('#app')).toContainText('How are you feeling?');
  expect(await page.evaluate(()=>getComputedStyle(document.querySelector('#app')).opacity)).toBe('1');
 });
@@ -162,20 +172,35 @@ test('grocery input clears only after a successful save',async({page})=>{
  await page.evaluate(()=>window.__restoreSetItem());
 });
 
-test('home shows daily prayer before check-in',async({page})=>{
+test('home tiles open one at a time, prayer listed before check-in',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto('http://127.0.0.1:8080/');
- await page.evaluate(()=>{const s=document.getElementById('myday-opening');if(s)s.hidden=true});
- const faith=page.locator('.bloom-home-faith').first();
- const journey=page.locator('.bloom-journey').first();
- await expect(faith).toBeVisible();
- await expect(faith).toContainText('Amen.');
- await expect(faith.locator('.bloom-home-verse')).toContainText('KJV');
- const order=await page.evaluate(()=>{
-  const f=document.querySelector('.bloom-home-faith');
-  const j=document.querySelector('.bloom-journey');
-  return !!(f&&j&&(f.compareDocumentPosition(j)&Node.DOCUMENT_POSITION_FOLLOWING));
- });
- expect(order).toBe(true);
+ const ids=await page.locator('.home-tile').evaluateAll(e=>e.map(x=>x.dataset.tile));
+ expect(ids).toEqual(['notes','prayer','feel','capture','boost','pills']);
+ for(const [id,sel] of [['notes','.md11-grid'],['prayer','.bloom-home-faith'],['feel','.bloom-journey'],['capture','#bloom-inbox-input'],['boost','.moti'],['pills','.bg-pills']]){
+  await page.locator('#tile-'+id).click();
+  await expect(page.locator('.home-panel')).toHaveCount(1);
+  await expect(page.locator('.home-panel '+sel)).toHaveCount(1);
+  await expect(page.locator('#tile-'+id)).toHaveAttribute('aria-expanded','true');
+  const y=await page.locator('.home-panel').evaluate(e=>e.getBoundingClientRect().top);
+  expect(y).toBeGreaterThan(0);expect(y).toBeLessThan(700);
+ }
+ await page.locator('#tile-pills').click();await expect(page.locator('.home-panel')).toHaveCount(0);
+});
+
+test('Home stays short, keeps untaken pills in view and never hides jobs silently',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('http://127.0.0.1:8080/');
+ for(const th of ['blossom','xmas-rose','xmas-midnight']){await page.evaluate(t=>setBloomTheme(t),th);
+  expect(await page.evaluate(()=>document.body.scrollHeight)).toBeLessThan(844*1.5)}
+ await page.evaluate(()=>{S.pills=[{id:'p1',name:'Tablet',time:'23:59',doneOn:''}];S.tasks=Array.from({length:8},(_,i)=>({id:'j'+i,t:'Job '+i,date:todayStr(),rep:'',time:'',done:false}));render()});
+ await expect(page.locator('.bg-pills')).toBeVisible();
+ await expect(page.locator('.bg-today-tasks .row')).toHaveCount(5);
+ await page.getByRole('button',{name:'Show 3 more'}).click();
+ await expect(page.locator('.bg-today-tasks .row')).toHaveCount(8);
+ await page.evaluate(()=>pillToggle('p1'));
+ await expect(page.locator('.bg-pills')).toHaveCount(0);
+ await expect(page.locator('#tile-pills')).toContainText('All taken today');
 });
 
 test('sticky note rejects unsafe image src in render',async({page})=>{
@@ -290,7 +315,8 @@ test('Christmas home shows countdown prayer and festive greeting',async({page})=
   const s=document.getElementById('myday-opening');if(s)s.hidden=true;
   setBloomTheme('xmas-rose');tab='today';render();
  });
- await expect(page.locator('.xmas-greet')).toContainText('Christmas Rose');
+ await openTile(page,'prayer');
+ await expect(page.locator('.xmas-greet')).toContainText('Christmas');
  await expect(page.locator('.xmas-countdown')).toBeVisible();
  const faith=page.locator('.bloom-home-faith').first();
  await expect(faith).toContainText('Christmas prayer');
@@ -299,10 +325,8 @@ test('Christmas home shows countdown prayer and festive greeting',async({page})=
   const g=document.querySelector('.xmas-greet');
   const c=document.querySelector('.xmas-countdown');
   const f=document.querySelector('.bloom-home-faith');
-  const j=document.querySelector('.bloom-journey');
-  return !!(g&&c&&f&&j&&(g.compareDocumentPosition(c)&Node.DOCUMENT_POSITION_FOLLOWING)&&
-   (c.compareDocumentPosition(f)&Node.DOCUMENT_POSITION_FOLLOWING)&&
-   (f.compareDocumentPosition(j)&Node.DOCUMENT_POSITION_FOLLOWING));
+  return !!(g&&c&&f&&(g.compareDocumentPosition(c)&Node.DOCUMENT_POSITION_FOLLOWING)&&
+   (c.compareDocumentPosition(f)&Node.DOCUMENT_POSITION_FOLLOWING));
  });
  expect(order).toBe(true);
 });
@@ -453,7 +477,7 @@ test('Christmas prayer card colours match each seasonal theme',async({page})=>{
  await page.evaluate(()=>{const s=document.getElementById('myday-opening');if(s)s.hidden=true});
  const samples={};
  for(const id of ['xmas-rose','xmas-enchanted','xmas-midnight']){
-  await page.evaluate(th=>{S.settings.xmasFx=true;setBloomTheme(th);tab='today';render()},id);
+  await page.evaluate(th=>{S.settings.xmasFx=true;setBloomTheme(th);tab='today';homeOpen='prayer';render()},id);
   samples[id]=await page.locator('.bloom-home-faith').evaluate(e=>getComputedStyle(e).backgroundImage||getComputedStyle(e).backgroundColor);
  }
  expect(samples['xmas-rose']).toMatch(/943C54|148,\s*60,\s*84|c46a82|486A50/i);
@@ -468,7 +492,7 @@ test('Quick Add hides while scrolling and clears prayer card at rest',async({pag
  await page.goto('http://127.0.0.1:8080/');
  await page.evaluate(()=>{
   const s=document.getElementById('myday-opening');if(s)s.hidden=true;
-  S.settings.xmasFx=true;setBloomTheme('xmas-rose');tab='today';render();
+  S.settings.xmasFx=true;setBloomTheme('xmas-rose');tab='today';homeOpen='prayer';render();
  });
  await expect(page.locator('#md11-fab')).toBeVisible();
  await expect(page.locator('.xmas-fab-clear')).toBeAttached();
@@ -478,8 +502,6 @@ test('Quick Add hides while scrolling and clears prayer card at rest',async({pag
   return cs.visibility!=='hidden' && Number(cs.opacity)>0.5 && !e.classList.contains('fab-content-hide');
  });
  expect(visibleAtRest).toBe(true);
- const pad=await page.locator('.bloom-home-faith').evaluate(e=>parseFloat(getComputedStyle(e).paddingRight));
- expect(pad).toBeGreaterThanOrEqual(100);
  await page.evaluate(()=>window.scrollTo(0,240));
  await page.waitForTimeout(40);
  const hiddenWhileScroll=await page.locator('#md11-fab').evaluate(e=>e.classList.contains('fab-scroll-hide'));
@@ -586,8 +608,10 @@ test('Clear ticked keeps today’s repeating tasks done, and undo restores the r
 test('Christmas encouragement saves to notes; All notes and Routines are reachable',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.emulateMedia({reducedMotion:'reduce'});await seeded(page,'xmas-rose');await page.goto(URL017);
+ await openTile(page,'boost');
  await page.locator('.moti').getByText('Save to Notes').click();
  expect(await page.evaluate(()=>S.notes.length===1&&S.notes[0].text===xmasMotiText())).toBe(true);
+ await openTile(page,'notes');
  await page.getByRole('button',{name:'All notes',exact:true}).click();
  expect(await page.evaluate(()=>tab)).toBe('more');
  await page.getByRole('button',{name:/Morning/}).click();

@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
   <link rel="stylesheet" href="my-day-v11.css?v=blossom-v7">
-  <link rel="stylesheet" href="bloom-themes.css?v=bloom-visual-6">
+  <link rel="stylesheet" href="bloom-themes.css?v=bloom-visual-7">
   <link rel="stylesheet" href="bloom-christmas.css?v=xmas-9">
 <meta charset="utf-8">
 <title>My Day</title>
@@ -1030,31 +1030,45 @@ function homeStickyAdd(){openModal(`<h2>📌 New sticky note</h2><form onsubmit=
 function homeStickySave(e){e.preventDefault();const t=document.getElementById('homeStickyText').value.trim();if(!t)return;S.notes.unshift({id:uid(),text:t,color:'#fff3a8',pin:false,img:''});save();closeModal();render();toast('Sticky note saved')}
 function homeStickyDone(id){const n=S.notes.find(x=>x.id===id);if(!n)return;n.pin=false;n.done=true;n.doneAt=new Date().toISOString();save();render();toast('Note marked done · still saved in All notes')}
 function homeStickyAll(){openModal(`<h2>📌 All sticky notes</h2>${(S.notes||[]).map(n=>`<div class="bg-note-all"><span>${esc(n.text||'')}</span><button class="a-cal" onclick="noteModal('${n.id}')">Edit</button></div>`).join('')||'<p>No notes yet.</p>'}<div class="mbtns"><button class="btn alt" onclick="closeModal()">Close</button></div>`)}
+/* Home tiles: one opens at a time, directly under its own row. */
+let homeOpen=null,tasksAll=false;
+function homeTile(id){homeOpen=homeOpen===id?null:id;render();const p=document.querySelector('.home-panel');if(p)p.scrollIntoView({block:'nearest',behavior:reduceMotion?'auto':'smooth'})}
+function homeTiles(pillsDue){
+  const td=todayStr(),x=isXmasTheme(),mood={energetic:'Energetic',okay:'Doing okay',tired:'Tired',overwhelmed:'Overwhelmed'}[(S.bloomEnergy||{})[td]];
+  const pins=S.notes.filter(n=>n.pin&&!n.v11done).length,inbox=Array.isArray(S.bloomInbox)?S.bloomInbox.length:0,pills=(S.pills||[]).length,ext=window.MyDay11||{};
+  const tiles=[
+    ['notes','📌','Sticky notes',pins?pins+' pinned':'None pinned',()=>ext.noteCard?ext.noteCard():''],
+    ['prayer','🙏','Prayer',(x?xmasDailyPrayer(td):bloomDailyPrayer(td))[0],()=>bloomHomeFaithCard()+(ext.verseCard?ext.verseCard():'')],
+    ['feel','🌸','How I feel',mood||'Check in',bloomJourney],
+    ['capture','📝','Quick capture',inbox?inbox+' to sort':'Jot it down',()=>bloomInbox().replace('<details','<details open')]];
+  if(S.settings.moti!==false)tiles.push(['boost',x?'🎄':'💛','A little boost','For today',motiCard]);
+  if(!pillsDue)tiles.push(['pills','💊','Pill reminders',pills?'All taken today':'Set one up',pillCard]);
+  const at=tiles.findIndex(t=>t[0]===homeOpen),end=at<0?-1:Math.min(at-at%2+1,tiles.length-1);
+  return '<div class="home-tiles">'+tiles.map((t,i)=>`<button type="button" class="home-tile" id="tile-${t[0]}" data-tile="${t[0]}" aria-expanded="${i===at}" onclick="homeTile('${t[0]}')"><span aria-hidden="true">${t[1]}</span><b>${esc(t[2])}</b><small>${esc(t[3])}</small></button>`+(i===end?`<div class="home-panel">${tiles[at][4]()}</div>`:'')).join('')+'</div>'}
 function vToday(){
   const td=todayStr(),tasks=tasksFor(td);
   const open=tasks.filter(t=>!isDone(t,td)),done=tasks.filter(t=>isDone(t,td));
   const todays=S.appts.filter(a=>a.date===td).sort(byTime);
   const row=t=>`<div class="row ${isDone(t,td)?'done':''}" data-sw="t:${t.id}:${td}"><button class="chk" data-pop="${t.id}" onclick="toggleTask('${t.id}','${td}')" aria-label="Tick ${esc(t.t)}">${isDone(t,td)?'✓':''}</button><div class="txt" onclick="taskModal('${t.id}')">${esc(t.t)}${t.time?` <span class="meta">· ${fmtTime(t.time)}</span>`:''}${t.rep?` <span class="meta">· 🔁 ${REP[t.rep]}</span>`:''}${!t.rep&&t.date<td&&!t.done?' <span class="badge soon">Earlier</span>':''}</div>${!t.rep&&t.date<td&&!t.done?`<button class="x" style="font-size:.85em;color:var(--pri);opacity:1;font-weight:800" onclick="moveToday('${t.id}')">Today</button>`:''}</div>`;
   const askNotify=('Notification' in window&&Notification.permission==='default'&&!S.settings.askedN)?`<div class="card" style="background:var(--pri2)"><b>🔔 Want alerts when something is due?</b><div class="meta" style="margin:4px 0 10px">Alerts may appear while My Day is open. Background delivery is not guaranteed.</div><div class="acts"><button class="btn" onclick="S.settings.askedN=1;enableNotify()" style="font-size:.9em">Turn on alerts</button><button class="btn alt" onclick="S.settings.askedN=1;save();render()" style="font-size:.9em">Not now</button></div></div>`:'';
-  const hasPills=(S.pills||[]).length>0;
-  /* Today's jobs first; the gentle cards follow. */
-  return (isXmasTheme()?xmasHomeHero()+xmasCountdownCard():`<section class="bg-home-hero bg-led bloom-floral"><span>✦ MY DAY · BLOOM</span><h2>One beautiful step at a time</h2><p>Make room for what matters — and a little time for yourself.</p><button onclick="tab='me';render()">Open Me Time ♡</button></section>`)+`
+  const pillsDue=(S.pills||[]).some(p=>p.doneOn!==td);
+  /* Today's jobs and appointments in full (plus any pills still to take); everything else is a tile that opens on tap. */
+  return (isXmasTheme()?xmasHomeHero():`<section class="bg-home-hero bg-led bloom-floral"><span>✦ MY DAY · BLOOM</span><h2>One beautiful step at a time</h2></section>`)+`
   <div class="card bg-today-tasks"><h2>✅ Things to do today ${tasks.length?`<span class="badge">${done.length}/${tasks.length}</span>`:''}</h2>
     ${winsLine()}
-    ${open.length?open.map(row).join(''):tasks.length?'<div class="empty">All done for today. Well done! 🎉</div>':'<div class="empty">All clear. Add something below.</div>'}
+    ${open.length?(tasksAll?open:open.slice(0,5)).map(row).join('')+(open.length>5?`<div class="acts"><button class="a-cal" onclick="tasksAll=!tasksAll;render()">${tasksAll?'Show fewer':'Show '+(open.length-5)+' more'}</button></div>`:''):tasks.length?'<div class="empty">All done for today. Well done! 🎉</div>':'<div class="empty">All clear. Add something below.</div>'}
     <div class="add"><input id="nt" placeholder="e.g. Call the GP at 3pm" onkeydown="if(event.key==='Enter')addTask()" autocomplete="off">${micBtn('nt')}<button class="btn" onclick="addTask()">Add</button></div>
-    <div class="meta" style="margin:6px 4px 0">Try “Bins tomorrow”, “Vitamins every day” or “Nursery on Friday at 9am”</div>
     <details id="ndet" style="margin-top:8px"><summary class="meta">Set a different day / time / repeat</summary>
+      <div class="meta" style="margin:8px 4px 0">Or just type it: “Bins tomorrow”, “Vitamins every day”, “Nursery on Friday at 9am”</div>
       <div class="grid2"><div><label>Day</label><input type="date" id="ntd" value="${td}"></div><div><label>Time (gives an alert)</label><input type="time" lang="en-GB" step="60" id="ntt"></div></div>
       <label>Repeat</label><select id="ntr">${Object.keys(REP).map(k=>`<option value="${k}">${REP[k]}</option>`).join('')}</select></details>
     ${done.length?`<div class="acts"><button class="a-del" onclick="showDone=!showDone;render()">${showDone?'Hide':'Show'} ticked (${done.length})</button><button class="a-del" onclick="clearDoneTasks()">Clear ticked</button></div>${showDone?done.map(row).join(''):''}`:''}
   </div>
-  <div class="card bg-coming-up"><h2>📅 Coming up</h2>
-    ${upcoming().slice(0,4).map(a=>`<button class="bg-upcoming-item" onclick="apptModal('${a.id}')"><strong>${esc(a.title)} ${when(a.date)}</strong><span>${fmtDate(a.date)} · ${a.time?fmtTime(a.time):'All day'}</span></button>`).join('')||'<div class="empty">Nothing coming up yet. 🌸</div>'}
-    <button class="a-cal" onclick="tab='appts';render()">View calendar</button>
+  <div class="card bg-coming-up"><div class="home-head"><h2>📅 Coming up</h2><button class="a-cal" onclick="tab='appts';render()">Calendar</button></div>
+    ${upcoming().slice(0,2).map(a=>`<button class="bg-upcoming-item" onclick="apptModal('${a.id}')"><strong>${esc(a.title)} ${when(a.date)}</strong><span>${fmtDate(a.date)} · ${a.time?fmtTime(a.time):'All day'}</span></button>`).join('')||'<div class="empty">Nothing coming up yet. 🌸</div>'}
   </div>
-  ${hasPills?pillCard():''}
-`+bloomHomeFaithCard()+bloomJourney()+motiCard()+bloomInbox()+(hasPills?'':pillCard())+`
+  ${pillsDue?pillCard():''}
+`+homeTiles(pillsDue)+`
   ${safeWebLink(S.settings.babyUrl)?`<div class="card"><a class="btn" style="display:block;text-align:center;text-decoration:none" href="${esc(safeWebLink(S.settings.babyUrl))}" target="_blank" rel="noopener">👶 Open baby tracker</a></div>`:''}
 `}
 
@@ -1272,7 +1286,7 @@ function xmasHomeHero(){
     'xmas-midnight':['Midnight Christmas','Quiet gold light, deep forest calm, and soft festive stars.']
   };
   const id=bloomThemeId();const L=lines[id]||['Christmas','A warm seasonal welcome for your day.'];
-  return `<section class="xmas-greet bloom-floral" aria-label="Christmas greeting"><div class="xg-shine" aria-hidden="true"></div><div class="xg-lights" aria-hidden="true"></div><span>✦ MY DAY · CHRISTMAS</span><h2>${esc(L[0])}</h2><p>${esc(L[1])}</p><button type="button" onclick="tab='me';render()">Open Me Time ♡</button></section>`;
+  return `<section class="xmas-greet bloom-floral" aria-label="Christmas greeting"><div class="xg-shine" aria-hidden="true"></div><div class="xg-lights" aria-hidden="true"></div>${xmasCountdownCard()}</section>`;
 }
 function bloomThemeId(){
   const id=S.settings&&S.settings.theme;
@@ -1379,13 +1393,11 @@ function bloomThemeGallery(){
 }
 
 function vMore(){
-  return bloomThemeGallery()+
-    `<section class="card"><h2>More of your day</h2><div class="bloom-more-grid">
+  return `<section class="card"><h2>More of your day</h2><div class="bloom-more-grid">
       <button type="button" class="bloom-more-tile" onclick="tab='today';render();openSettings()">⚙️ Settings<small>Name, alerts, backup</small></button>
       <button type="button" class="bloom-more-tile" style="background:linear-gradient(145deg,#7658ac,#a64e82)" onclick="document.getElementById('more-notes')?.scrollIntoView({behavior:'smooth'})">📌 Notes<small>Sticky thoughts</small></button>
     </div></section>`+
-    `<div id="more-notes">${vNotes()}</div>`+
-    rtCard()+
+    rtCard()+`<div id="more-notes">${vNotes()}</div>`+bloomThemeGallery()+
     (typeof pillsCard==='function'?pillsCard():'');
 }
 
@@ -1432,7 +1444,7 @@ function render(){
   if(animTab){animTab=false}
   if(lastAdd){const b=document.querySelector('[data-pop="'+lastAdd+'"]'),r=b&&b.closest('.row');if(r)r.classList.add('slidein');lastAdd=null}
   if(act){const e=document.getElementById(act);if(e&&e.focus&&e.id.indexOf('mic-')!==0){e.focus();if(e.type==='text'&&e.setSelectionRange){try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}}}
-  $('#tabs').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="tab='${t[0]}';animTab=true;window.scrollTo(0,0);render()"><span>${t[1]}</span>${t[2]}</button>`).join('');
+  $('#tabs').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="tab='${t[0]}';animTab=true;homeOpen=null;tasksAll=false;window.scrollTo(0,0);render()"><span>${t[1]}</span>${t[2]}</button>`).join('');
 }
 
 
@@ -1486,6 +1498,6 @@ let lastDay=todayStr();setInterval(()=>{tick();if(todayStr()!==lastDay){lastDay=
 render();tick();
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 </script> 
-  <script src="my-day-v11.js?v=blossom-v8"></script>
+  <script src="my-day-v11.js?v=blossom-v9"></script>
 </body>
 </html>
