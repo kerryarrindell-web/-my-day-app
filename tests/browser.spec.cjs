@@ -139,7 +139,7 @@ test('unsafe imported external links cannot become executable links',async({page
 test('dark mode toggle applies during settings sheet slide-in',async({page})=>{
  await page.goto('http://127.0.0.1:8080/');
  await page.evaluate(()=>{localStorage.setItem('myday-opening','1');S.settings.dark=false;S.settings.openingSeen=true;render()});
- await page.locator('.gear').click();
+ await page.locator('.gear:not(.hd-add)').click();
  await expect(page.locator('#modalwrap')).toBeVisible();
  // Click Dark immediately while sheetin (~500ms) is still running
  await page.getByRole('button',{name:'Dark',exact:true}).click({trial:false});
@@ -150,7 +150,7 @@ test('dark mode toggle applies during settings sheet slide-in',async({page})=>{
 
 test('scrim cannot dismiss settings during sheet slide-in',async({page})=>{
  await page.goto('http://127.0.0.1:8080/');
- await page.locator('.gear').click();
+ await page.locator('.gear:not(.hd-add)').click();
  await expect(page.locator('#modalwrap')).toBeVisible();
  await page.locator('#modalwrap .scrim').click({force:true,position:{x:8,y:8}});
  await expect(page.locator('#modalwrap')).toBeVisible();
@@ -251,17 +251,17 @@ test('garden and moments panels keep light text for contrast',async({page})=>{
  }
 });
 
-test('quick add fab sits above tab bar clearance',async({page})=>{
- await page.setViewportSize({width:390,height:844});
+test('Quick Add sits in the top bar and never covers page content',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto('http://127.0.0.1:8080/');
- await page.evaluate(()=>{tab='today';render();const s=document.getElementById('myday-opening');if(s)s.hidden=true});
- await expect(page.locator('#md11-fab')).toBeVisible({timeout:5000});
- const ok=await page.evaluate(()=>{
-  const fab=document.getElementById('md11-fab').getBoundingClientRect();
-  const tabs=document.getElementById('tabs').getBoundingClientRect();
-  return fab.bottom <= tabs.top - 4;
- });
- expect(ok).toBe(true);
+ for(const th of ['blossom','xmas-rose'])for(const w of [320,390]){
+  await page.setViewportSize({width:w,height:844});await page.evaluate(x=>{tab='today';setBloomTheme(x);window.scrollTo(0,0)},th);
+  const r=await page.evaluate(()=>{const b=q=>document.querySelector(q).getBoundingClientRect(),a=b('#hd-add'),g=b('.gear:not(.hd-add)'),h=b('header');return {size:Math.min(a.width,a.height),inside:a.bottom<=h.bottom+1,apart:a.right<=g.left,fit:g.right<=innerWidth,old:!!document.getElementById('md11-fab')}});
+  expect(r.size).toBeGreaterThanOrEqual(44);expect(r).toMatchObject({inside:true,apart:true,fit:true,old:false});
+ }
+ await page.getByRole('button',{name:'Quick Add',exact:true}).click();await expect(page.locator('#modal')).toContainText('Quick Add');
+ await page.locator('#modal').getByText('Sticky note').click();await page.fill('#md11-note-text','From the top bar');await page.getByRole('button',{name:'Stick to Today'}).click();
+ await expect(page.locator('.home-note').first()).toContainText('From the top bar');
 });
 
 test('sticky note colour XSS is blocked by allowlist styling',async({page})=>{
@@ -505,48 +505,6 @@ test('Christmas prayer card colours match each seasonal theme',async({page})=>{
  expect(samples['xmas-enchanted']).not.toBe(samples['xmas-midnight']);
 });
 
-test('Quick Add hides while scrolling and clears prayer card at rest',async({page})=>{
- await page.setViewportSize({width:390,height:844});
- await page.goto('http://127.0.0.1:8080/');
- await page.evaluate(()=>{
-  const s=document.getElementById('myday-opening');if(s)s.hidden=true;
-  S.settings.xmasFx=true;setBloomTheme('xmas-rose');tab='today';homeOpen='prayer';render();
- });
- await expect(page.locator('#md11-fab')).toBeVisible();
- await expect(page.locator('.xmas-fab-clear')).toBeAttached();
- // FAB remains reachable at rest on Home (not permanently hidden over prayer)
- const visibleAtRest=await page.locator('#md11-fab').evaluate(e=>{
-  const cs=getComputedStyle(e);
-  return cs.visibility!=='hidden' && Number(cs.opacity)>0.5 && !e.classList.contains('fab-content-hide');
- });
- expect(visibleAtRest).toBe(true);
- await page.evaluate(()=>window.scrollTo(0,240));
- await page.waitForTimeout(40);
- const hiddenWhileScroll=await page.locator('#md11-fab').evaluate(e=>e.classList.contains('fab-scroll-hide'));
- expect(hiddenWhileScroll).toBe(true);
- await page.waitForTimeout(280);
- await expect(page.locator('#md11-fab')).not.toHaveClass(/fab-scroll-hide/);
- await page.evaluate(()=>{
-  const faith=document.querySelector('.bloom-home-faith');
-  const fab=document.getElementById('md11-fab');
-  if(!faith||!fab)return;
-  const fr=fab.getBoundingClientRect();
-  const pr=faith.getBoundingClientRect();
-  const need=pr.bottom-(fr.top-12);
-  if(need>0)window.scrollBy(0,need);
- });
- await page.waitForTimeout(280);
- const clear=await page.evaluate(()=>{
-  const fab=document.getElementById('md11-fab');
-  const faith=document.querySelector('.bloom-home-faith');
-  if(!fab||!faith)return false;
-  fab.classList.remove('fab-scroll-hide');
-  const fr=fab.getBoundingClientRect(),pr=faith.getBoundingClientRect();
-  return pr.bottom <= fr.top + 1;
- });
- expect(clear).toBe(true);
-});
-
 test('Calm mode stops seasonal animation processing',async({page})=>{
  await page.goto('http://127.0.0.1:8080/');
  await page.evaluate(()=>{const s=document.getElementById('myday-opening');if(s)s.hidden=true});
@@ -695,4 +653,16 @@ test('tile labels fit and light-theme cards keep to three surfaces',async({page}
  for(const th of ['blossom','lavender','sage','peach','xmas-rose','xmas-enchanted']){
   const n=await page.evaluate(x=>{setBloomTheme(x);const c=new Set();for(const t of ['today','appts','me','lists','more']){tab=t;render();document.querySelectorAll('#app .card:not(.bg-verse):not(.bg-calendar)').forEach(e=>c.add(getComputedStyle(e).backgroundColor+getComputedStyle(e).backgroundImage))}return c.size},th);
   expect(n,th).toBeLessThanOrEqual(3)}
+});
+
+test('she can write a note straight onto Home, and notes come first in More',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});await seeded(page,'xmas-rose');await page.goto(URL017);
+ for(const t of ['One','Two','Three','Four','<i>Five</i>']){await page.fill('#hn-in',t);await page.press('#hn-in','Enter');await expect(page.locator('#hn-in')).toHaveValue('')}
+ await page.press('#hn-in','Enter');
+ await expect(page.locator('.home-note')).toHaveCount(4);await expect(page.locator('.home-note').first()).toContainText('<i>Five</i>');
+ await expect(page.locator('#hn-in')).toBeFocused();
+ await page.reload();expect(await page.evaluate(()=>S.notes.length)).toBe(5);
+ await page.getByRole('button',{name:'All notes',exact:true}).click();
+ const y=q=>page.locator(q).evaluate(e=>e.getBoundingClientRect().top);
+ expect(await y('#more-notes')).toBeLessThan(await y('.rt-card'));await expect(page.locator('#more-notes')).toContainText('One');
 });

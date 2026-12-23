@@ -515,17 +515,16 @@ body[data-section="today"] #app>.card{margin:10px 0;padding:14px}
 .home-panel{grid-column:1/-1;scroll-margin:100px 0 120px}
 .home-panel .card{margin:0 0 10px!important}.home-panel .card:last-child{margin:0!important}
 body[data-section="today"][data-theme]{padding-bottom:0!important}
-body[data-section="today"][data-theme] #app{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}
+body[data-section="today"][data-theme] #app{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}
 .home-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.home-head h2{margin:0!important}
 body[data-section="today"] #app .xmas-fab-clear{display:none}
 @media(max-width:340px){.home-tiles{grid-template-columns:minmax(0,1fr)}}
 
 /* Always-open notes and prayer on Home */
-.home-strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;margin:10px -4px 0;padding:0 4px 4px;scrollbar-width:none}
-.home-strip::-webkit-scrollbar{display:none}
-.home-note{position:relative;flex:0 0 46%;min-height:84px;border-radius:6px 6px 16px 6px;box-shadow:1px 3px 7px rgba(0,0,0,.12);scroll-snap-align:start;display:flex}
-.home-note:only-child{flex-basis:100%;min-height:52px}
-.hn-acts{display:flex;gap:8px}#app .hn-acts .a-cal{min-width:44px;min-height:40px;padding:6px 14px!important}
+.home-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 0}
+.hn-add{margin:10px 0 0!important}
+.home-note{position:relative;min-height:64px;border-radius:6px 6px 16px 6px;box-shadow:1px 3px 7px rgba(0,0,0,.12);scroll-snap-align:start;display:flex}
+.home-note:last-child:nth-child(odd){grid-column:1/-1;min-height:52px}
 .home-tile.wide{grid-column:1/-1}
 .home-note .hn-text{flex:1;min-width:0;border:0!important;background:none!important;border-radius:0!important;color:#3b2f3a!important;text-align:left;font-weight:700;font-size:.88em;line-height:1.35;padding:10px 38px 10px 12px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;align-self:flex-start;max-height:calc(4 * 1.35em + 20px)}
 .home-note .hn-done{position:absolute;right:0;top:0;width:44px;height:44px;border:0!important;background:none!important;color:#3f7d5f!important;font-weight:800;font-size:1.1em;padding:0}
@@ -575,3 +574,6 @@ body[data-theme]:not(.dark) #app#app .card:not(.bg-verse):not(.md131-panel):not(
 #app .xmas-fx-toggle{flex-direction:column;align-items:stretch}#app .xmas-fx-toggle .seg button{min-height:46px;white-space:nowrap}
 body.dark[data-theme] #app#app .card:not(.bg-verse):not(.md131-panel):not(.bg-calendar){background:var(--card)!important}
 .home-tile{padding:10px;column-gap:8px}.home-tile>span{font-size:1.2em}
+/* Quick Add lives in the top bar, so it never covers her notes or prayer */
+header .hd-add{background:var(--pri)!important;color:#fff!important;font-size:1.4rem;font-weight:700;line-height:1}
+body.dark header .hd-add{color:#241a22!important}

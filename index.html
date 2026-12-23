@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
   <link rel="stylesheet" href="my-day-v11.css?v=blossom-v7">
-  <link rel="stylesheet" href="bloom-themes.css?v=bloom-visual-8">
+  <link rel="stylesheet" href="bloom-themes.css?v=bloom-visual-9">
   <link rel="stylesheet" href="bloom-christmas.css?v=xmas-9">
 <meta charset="utf-8">
 <title>My Day</title>
@@ -497,7 +497,7 @@ body[data-theme="xmas-midnight"] #app :is(.bloom-home-faith,.card.bloom-home-fai
   </div>
 </div>
 <div id="banner" aria-live="assertive"></div>
-<header><div class="hd"><h1 id="hi">Hello <img class="logo" src="favicon.svg" alt=""></h1><p id="dt"></p></div><button class="gear" onclick="openSettings()" aria-label="Settings">⚙️</button></header>
+<header><div class="hd"><h1 id="hi">Hello <img class="logo" src="favicon.svg" alt=""></h1><p id="dt"></p></div><button class="gear hd-add" id="hd-add" onclick="window.MyDay11&&MyDay11.quick()" aria-label="Quick Add">＋</button><button class="gear" onclick="openSettings()" aria-label="Settings">⚙️</button></header>
 <main id="app"></main>
 <nav class="tabs" id="tabs"></nav>
 <div id="modalwrap" hidden><div class="scrim" onclick="closeModal(true)"></div><div id="modal" role="dialog" aria-modal="true"></div></div>
@@ -1035,11 +1035,12 @@ function homeStickyDone(id){const n=S.notes.find(x=>x.id===id);if(!n)return;n.pi
 function homeStickyAll(){openModal(`<h2>📌 All sticky notes</h2>${(S.notes||[]).map(n=>`<div class="bg-note-all"><span>${esc(n.text||'')}</span><button class="a-cal" onclick="noteModal('${n.id}')">Edit</button></div>`).join('')||'<p>No notes yet.</p>'}<div class="mbtns"><button class="btn alt" onclick="closeModal()">Close</button></div>`)}
 /* Home tiles: one opens at a time, directly under its own row. */
 let homeOpen=null,tasksAll=false;
-/* Her notes, always on Home: pinned first, swipe sideways for more. */
+/* Her notes, used every day: write straight onto Home, four showing, pinned first. */
+function homeNoteAdd(){const el=$('#hn-in'),text=el?el.value.trim():'';if(!text)return toast('Write your note first');S.notes.unshift({id:uid(),text,color:'#fff3a8',pin:true,img:''});el.value='';save();render();const again=$('#hn-in');if(again)again.focus({preventScroll:true})}
 function homeNotes(){
   const live=S.notes.filter(n=>!n.v11done&&!n.done).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)),done=S.notes.filter(n=>n.v11done);
-  return `<section class="card home-notes"><div class="home-head"><h2>📌 Sticky notes</h2><div class="hn-acts"><button class="a-cal" aria-label="All notes" onclick="MyDay11.notes()">All</button><button class="a-cal" aria-label="New sticky note" onclick="MyDay11.newNote()">＋</button></div></div>`+
-  (live.length?`<div class="home-strip">${live.slice(0,8).map(n=>`<article class="home-note" data-md11-note="${n.id}" style="${noteBgStyle(n.color)}"><button type="button" class="hn-text" onclick="noteModal('${n.id}')">${esc(n.text)||'📷 Photo note'}</button><button type="button" class="hn-done" aria-label="Mark done: ${esc(n.text)}" onclick="MyDay11.toggle('${n.id}')">✓</button></article>`).join('')}</div>`:'<p class="meta" style="margin:8px 0 0">No notes yet. Add a little reminder 🌸</p>')+
+  return `<section class="card home-notes"><div class="home-head"><h2>📌 Sticky notes</h2><button class="a-cal" aria-label="All notes" onclick="MyDay11.notes()">All${S.notes.length?` (${S.notes.length})`:''}</button></div><div class="add hn-add"><input id="hn-in" maxlength="2000" aria-label="New sticky note" placeholder="Write a note…" onkeydown="if(event.key==='Enter')homeNoteAdd()" autocomplete="off">${micBtn('hn-in')}<button class="btn" aria-label="Save note" onclick="homeNoteAdd()">Add</button></div>`+
+  (live.length?`<div class="home-strip">${live.slice(0,4).map(n=>`<article class="home-note" data-md11-note="${n.id}" style="${noteBgStyle(n.color)}"><button type="button" class="hn-text" onclick="noteModal('${n.id}')">${esc(n.text)||'📷 Photo note'}</button><button type="button" class="hn-done" aria-label="Mark done: ${esc(n.text)}" onclick="MyDay11.toggle('${n.id}')">✓</button></article>`).join('')}</div>`:'<p class="meta" style="margin:8px 0 0">No notes yet. Jot down a little reminder 🌸</p>')+
   `${done.length?`<div class="home-foot"><details><summary>Completed (${done.length})</summary>${done.map(n=>`<div class="row"><span class="txt">${esc(n.text)}</span><button class="a-cal" onclick="MyDay11.toggle('${n.id}')">Restore</button></div>`).join('')}</details></div>`:''}</section>`}
 function homeTile(id){homeOpen=homeOpen===id?null:id;render();showPanel()}
 function homeTiles(pillsDue){
@@ -1414,7 +1415,7 @@ function bloomThemeGallery(){
 let themesOpen=false;
 function vMore(){
   return `<div class="home-tiles"><button type="button" class="home-tile" id="tile-settings" onclick="openSettings()"><span aria-hidden="true">⚙️</span><b>Settings</b><small>Name, backup</small></button><button type="button" class="home-tile" id="tile-theme" aria-expanded="${themesOpen}" onclick="themesOpen=!themesOpen;render()"><span aria-hidden="true">🎨</span><b>Theme</b><small>${esc(BLOOM_THEMES[bloomThemeId()].label)}</small></button>${themesOpen?`<div class="home-panel">${bloomThemeGallery()}</div>`:''}</div>`+
-    rtCard()+`<div id="more-notes">${vNotes()}</div>`;
+    `<div id="more-notes">${vNotes()}</div>`+rtCard();
 }
 
 const TABS=[['today','🏠','Home'],['appts','📅','Calendar'],['me','💗','Me Time'],['lists','🛒','Shopping'],['more','✨','More']];
@@ -1430,8 +1431,7 @@ function render(){
   $('#hi').innerHTML=greeting();
   $('#dt').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   applyBloomTheme();if(tab==='more'&&typeof vMore!=='function')tab='today';
-  const fabClear=(tab==='today'&&isXmasTheme()?'<div class="xmas-fab-clear" aria-hidden="true"></div>':'');
-  $('#app').innerHTML=xmasRail()+({today:vToday,lists:vLists,appts:vAppts,me:vMeTime,more:vMore})[tab]()+fabClear+`<div class="sync">${syncMsg}</div>`;
+  $('#app').innerHTML=xmasRail()+({today:vToday,lists:vLists,appts:vAppts,me:vMeTime,more:vMore})[tab]()+`<div class="sync">${syncMsg}</div>`;
   /* Visual-only category colours: no changes to storage, tasks or notes. */
   const toneOf=(heading)=>{
     const h=heading.toLowerCase();
@@ -1514,6 +1514,6 @@ let lastDay=todayStr();setInterval(()=>{tick();if(todayStr()!==lastDay){lastDay=
 render();tick();
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 </script> 
-  <script src="my-day-v11.js?v=blossom-v9"></script>
+  <script src="my-day-v11.js?v=blossom-v10"></script>
 </body>
 </html>
