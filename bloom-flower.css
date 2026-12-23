@@ -178,3 +178,36 @@ body.still *,body.still *::before{animation-duration:.001s!important;animation-i
 .xmas-fx-paused *{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){#air,.fly{display:none}}
 .jobadd>.a-del,.jobadd>.lnk,.done-notes>.a-del{margin-top:.6rem}
+
+/* ---------- icons: one hue per section or aisle, set with --h ---------- */
+[style*="--h:"],.tabs{--t0:oklch(.985 .012 var(--h));--t1:oklch(.92 .055 var(--h));--t2:oklch(.79 .125 var(--h));--t3:oklch(.4 .115 var(--h));--t4:oklch(.29 .085 var(--h));--sel:oklch(.83 .115 var(--h))}
+body.dark [style*="--h:"],body.dark .tabs{--t0:oklch(.95 .03 var(--h));--t1:oklch(.37 .07 var(--h));--t2:oklch(.68 .13 var(--h));--t3:oklch(.93 .055 var(--h));--t4:oklch(.21 .05 var(--h));--sel:oklch(.8 .115 var(--h))}
+.di{fill:none;stroke:var(--t3);stroke-width:1.500;stroke-linecap:round;stroke-linejoin:round;width:62%;height:62%}.di .f{fill:var(--t2)}.di .w{fill:var(--t0)}.di text{font:800 7.600px "Albert Sans",sans-serif;text-anchor:middle;fill:var(--t3);stroke:none}
+body.dark .di{stroke:var(--t3)}body.dark .di .w{fill:color-mix(in srgb,var(--t1) 55%,#000)}
+.med{display:inline-grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 32% 22%,var(--t0),var(--t1) 68%);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t2) 55%,transparent),0 5px 9px -5px color-mix(in srgb,var(--t3) 60%,transparent)}body.dark .med{background:radial-gradient(circle at 32% 22%,color-mix(in srgb,var(--t1) 70%,var(--t2)),var(--t1) 70%)}
+.med.xl{width:54px;height:54px}.med.sm{width:28px;height:28px;box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--t2) 55%,transparent)}
+.ih{display:flex;align-items:center;gap:12px}.top .ih{gap:14px}.top h1.ih{margin:.1rem 0}
+.pray .med{margin-left:-2px}
+/* pills carry their icon at the front */
+.lines{grid-template-columns:repeat(auto-fit,minmax(min(100%,9.8rem),1fr))}.line{flex-direction:row;justify-content:flex-start;text-align:left;gap:10px;padding:.5rem .7rem .5rem .6rem;font-size:1rem}.line small{display:block;text-align:left}.lines>.line:nth-child(n){grid-column:auto}
+.seg2 button{display:inline-flex;align-items:center;gap:8px;padding:0 1rem 0 .5rem}.seg2 button[aria-pressed=true]{background:var(--sel);color:var(--t4)}
+.needs .chip,.legend span{display:inline-flex;align-items:center;gap:8px}.needs .chip{padding-left:.55rem}.legend{gap:8px 16px}
+.pick{grid-template-columns:repeat(4,minmax(0,1fr))}.pick button{display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:26px;padding:.7rem 0 .55rem;font-size:.92rem}
+/* shopping */
+.items .row{background:color-mix(in srgb,var(--paper) 58%,var(--t1))}.items .chk{position:relative;display:grid;place-items:center}.items .chk>*{grid-area:1/1;transition:scale .5s var(--spring),opacity .3s}.items .chk>svg{opacity:0;scale:.3}.items .done .chk>svg{opacity:1;scale:1}.items .done .chk .med{opacity:0;scale:.4}.items .row.done{background:color-mix(in srgb,var(--paper) 45%,transparent)}
+.aisles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:1rem}.aisles .cat-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;border-radius:30px;padding:.9rem .3rem .7rem;font-size:.9rem;line-height:1.2;min-height:112px;background:color-mix(in srgb,var(--paper) 45%,var(--t1));color:var(--ink);overflow-wrap:anywhere}.aisles .cat-tile[aria-expanded=true]{background:var(--sel);color:var(--t4)}
+.cat-tile em{position:absolute;right:8px;top:8px;min-width:24px;height:24px;border-radius:99px;background:var(--t3);color:var(--t1);font:750 .82rem/24px "Albert Sans",sans-serif;padding:0 6px;box-shadow:0 0 0 2px var(--paper)}
+.cat-items{grid-column:1/-1;background:color-mix(in srgb,var(--paper) 70%,var(--t1));border-radius:30px;padding:14px 12px;animation:unfold .5s var(--spring)}.cat-items .chip{display:inline-flex;align-items:center;gap:8px;padding:0 .95rem 0 .5rem;background:var(--paper);color:var(--ink);box-shadow:none}.cat-items .chip.got{background:var(--sel);color:var(--t4)}.chip>svg{width:18px}
+.hop{position:fixed;left:0;top:0;z-index:60;pointer-events:none}
+/* appointments wear the colour of their kind */
+.ap{grid-template-columns:54px minmax(0,1fr) auto;gap:12px;padding:.6rem .8rem .6rem .6rem;align-items:center}.ap .n{background:var(--t1);color:var(--t3);border-radius:22px;padding:.45rem 0 .35rem;align-self:start}.ap .n b{font-size:1.75rem}.ap .n span{color:inherit}.ap>.med{align-self:start;margin-top:6px}
+.petal{background:var(--t2)!important}
+/* bottom bar */
+.tabs::before{background:var(--t1)}.ni{position:relative;display:grid;place-items:center;width:30px;height:28px}.tabs .t .ni .di{width:28px;height:28px}.tabs .t:not(.on) .di{opacity:.82}.tabs .t.on{color:var(--t3)}
+.ni b{position:absolute;left:19px;top:-5px;min-width:18px;height:18px;border-radius:99px;background:var(--pri);color:var(--on);font:750 11px/18px "Albert Sans",sans-serif;padding:0 5px;text-align:center}
+@media(max-width:350px){.aisles{gap:7px}.aisles .cat-tile{font-size:.82rem}}
+.med .di,.line .med .di,.chk .med .di{width:62%;height:62%;margin:0;transform:none!important;animation:none!important;color:inherit}
+.top h1.ih{font-size:2.05rem;gap:12px}.top{padding-right:68px}
+.ap>.acts{grid-column:1/-1;margin:0}.legend{justify-content:space-between;gap:8px;font-size:.86rem}.legend span{gap:6px}.legend .med{width:24px;height:24px}
+body.dark .cat-items{background:var(--g)}body.dark .items .row:not(.done),body.dark .aisles .cat-tile[aria-expanded=false]{background:var(--t1)}
+.aisles .cat-tile{font-size:min(.9rem,15.5px)}
