@@ -1,5 +1,4 @@
 /* My Day 2.0 Bloom — premium visual system (presentation only) */
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Figtree:wght@400;600;700;800&display=swap');
 
 :root{
   --font-display:'Fraunces',ui-serif,Georgia,serif;
@@ -76,7 +75,7 @@ body[data-theme] .bg-home-hero,body[data-theme] .bg-verse,body[data-theme] .bg-s
 }
 body[data-theme] .bg-home-hero h2,body[data-theme] .bg-verse h2,body[data-theme] .bg-home-hero p,body[data-theme] .bg-verse blockquote{color:#fff!important}
 body[data-theme] .bloom-journey{background:var(--accent-grad)!important;border-radius:24px!important}
-body[data-theme] .bloom-inbox{background:color-mix(in srgb,var(--pri) 10%,var(--card))!important}
+body[data-theme] .bloom-inbox{background:color-mix(in srgb,var(--pri2) 62%,var(--card))!important}
 body[data-theme] .bloom-daily-prayer{
   background:var(--accent-grad)!important;border:1px solid color-mix(in srgb,var(--pri) 25%,var(--line))!important;
   border-radius:22px!important;padding:20px!important;line-height:1.7;
@@ -484,3 +483,102 @@ body[data-theme="xmas-midnight"] .bg-calendar{
 body[data-theme="xmas-midnight"] .bg-day{background:rgba(255,255,255,.1)!important;border-color:rgba(231,196,122,.25)!important;color:#F5E5C7!important}
 body[data-theme="xmas-midnight"] .meta,body[data-theme="xmas-midnight"] .empty{color:#c9d4c0!important}
 body[data-theme="xmas-midnight"].dark #app .bg-calendar{background:linear-gradient(145deg,#151D1B,#2B4035)!important;color:#F5E5C7!important;border:1px solid rgba(231,196,122,.35)!important}
+
+/* Readable badge on the coloured prayer card (was white on near-white) */
+#app .bloom-home-faith .bloom-prayer-badge{background:rgba(255,255,255,.2)!important;color:#fff!important}
+/* Round tick buttons with a full-size tap area (generic pill padding had stretched them) */
+#app .row .chk,#app .bg-pill-row .chk{width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;border-radius:50%!important;position:relative}
+#app .row .chk:after{content:"";position:absolute;inset:-7px}
+#app button.a-cal,#app button.a-del{border:0}
+/* Round Quick Add: same place, no longer covers the words beside it */
+#md11-fab{width:54px!important;height:54px!important;padding:0!important;border-radius:50%!important;font-size:1.5rem!important;line-height:1!important}
+
+/* Compact Home */
+body[data-section="today"] #app .bg-home-hero{padding:12px 18px!important;margin:4px 0 10px!important}
+body[data-section="today"] #app .bg-home-hero span{margin:0!important}
+body[data-section="today"] #app .bg-home-hero h2{margin:2px 0 0!important;font-size:1.25rem!important}
+body[data-section="today"] #app .bloom-floral:after{display:none}
+body[data-section="today"] #app .xmas-rail{height:42px;margin-bottom:8px}
+body[data-section="today"] #app .xmas-greet{padding:0!important;margin:0 0 10px!important;border-radius:20px}
+body[data-section="today"] #app .xmas-greet .xmas-countdown{margin:0;background:none!important;border:0!important}
+body[data-section="today"] #app .xmas-greet .xmas-countdown :is(strong,span){color:#fff;margin:0;letter-spacing:0;font-weight:600}
+body[data-section="today"] #app .xmas-greet .xmas-countdown strong{font-weight:800}
+body[data-section="today"] #app .xmas-greet .xc-num{background:rgba(255,255,255,.2);color:#fff;box-shadow:none}
+body[data-section="today"] #app>.card{margin:10px 0;padding:14px}
+.home-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.home-tile{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;text-align:left;min-height:64px;padding:10px 12px;border:1.5px solid color-mix(in srgb,var(--pri) 24%,var(--line));border-radius:18px;background:var(--card);color:var(--ink)}
+.home-tile>span{grid-row:1/3;font-size:1.35em}
+.home-tile b{font-size:.86em;line-height:1.2;align-self:end}
+.home-tile small{font-size:.74em;color:var(--mute);line-height:1.25;align-self:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-tile[aria-expanded=true]{background:var(--pri2);border-color:var(--pri)}
+.home-tile:active{transform:scale(.98)}
+.home-panel{grid-column:1/-1;scroll-margin:100px 0 120px}
+.home-panel .card{margin:0 0 10px!important}.home-panel .card:last-child{margin:0!important}
+body[data-section="today"][data-theme]{padding-bottom:0!important}
+body[data-section="today"][data-theme] #app{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}
+.home-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.home-head h2{margin:0!important}
+body[data-section="today"] #app .xmas-fab-clear{display:none}
+@media(max-width:340px){.home-tiles{grid-template-columns:minmax(0,1fr)}}
+
+/* Always-open notes and prayer on Home */
+.home-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 0}
+.hn-add{margin:10px 0 0!important}
+.home-note{position:relative;min-height:64px;border-radius:6px 6px 16px 6px;box-shadow:1px 3px 7px rgba(0,0,0,.12);scroll-snap-align:start;display:flex}
+.home-note:last-child:nth-child(odd){grid-column:1/-1;min-height:52px}
+.home-tile.wide{grid-column:1/-1}
+.home-note .hn-text{flex:1;min-width:0;border:0!important;background:none!important;border-radius:0!important;color:#3b2f3a!important;text-align:left;font-weight:700;font-size:.88em;line-height:1.35;padding:10px 38px 10px 12px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;align-self:flex-start;max-height:calc(4 * 1.35em + 20px)}
+.home-note .hn-done{position:absolute;right:0;top:0;width:44px;height:44px;border:0!important;background:none!important;color:#3f7d5f!important;font-weight:800;font-size:1.1em;padding:0}
+.home-foot{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;margin-top:6px;font-size:.84em}
+.home-foot>button{border:0;background:none;padding:10px 0;color:var(--pri);font-weight:800}.home-foot details{flex:1}.home-foot summary{padding:10px 0;color:var(--mute);font-weight:700}
+body[data-section="today"][data-theme] #app .bloom-home-faith{padding:14px 16px!important}
+body[data-section="today"] #app .bloom-home-faith:before{display:none}
+body[data-section="today"] #app .bloom-home-faith .bloom-prayer-badge{margin-bottom:6px;padding:4px 10px}
+body[data-section="today"] #app .bloom-home-faith h2{margin:0 0 6px!important}
+body[data-section="today"] #app .bloom-home-faith p{margin:0;font-size:.94em;line-height:1.45}
+body[data-section="today"] #app .bloom-home-faith .bloom-home-verse{margin:10px 0 0!important;padding:8px 12px!important}
+body[data-section="today"] #app .bloom-home-faith .bloom-home-verse p{font-size:.88em}
+body[data-section="today"] #app .bloom-home-faith cite{font-size:.76em}
+
+/* ===== xmas-018 tidy: same compact shape on every tab, fewer colours per theme ===== */
+body[data-theme][data-section]{padding-bottom:0!important}
+body[data-theme][data-section]:not([data-section="today"]) #app{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}
+#app .xmas-rail{height:42px;margin-bottom:8px}
+body{--ban:linear-gradient(130deg,#80507d,#9a598b 52%,#b96b9e)}
+body:is([data-theme="lavender"],[data-theme="sage"],[data-theme="peach"]){--ban:linear-gradient(130deg,color-mix(in srgb,var(--hero-a) 70%,#000),color-mix(in srgb,var(--hero-a) 86%,#000))}
+body[data-theme="xmas-rose"]{--ban:linear-gradient(130deg,#943C54,#b85a72)}
+body[data-theme="xmas-enchanted"]{--ban:linear-gradient(130deg,#214F3C,#3a6e52)}
+body[data-theme="midnight"]{--ban:linear-gradient(135deg,var(--hero-a),var(--hero-b))}
+body[data-theme="xmas-midnight"]{--ban:linear-gradient(130deg,#2B4035,#38282D)}
+body[data-theme] #app#app .bg-section-hero{background:var(--ban)!important;border:1.5px solid color-mix(in srgb,#fff 34%,transparent)!important;border-radius:20px;padding:12px 18px!important;margin:4px 0 10px!important}
+#app#app .bg-section-hero h2{margin:0!important;font-size:1.25rem!important}
+body:is([data-theme="lavender"],[data-theme="sage"],[data-theme="peach"]) #app#app :is(.bg-home-hero,.bg-verse){background:var(--ban)!important;border-color:color-mix(in srgb,#fff 34%,transparent)!important}
+body[data-theme] #app#app .md131-panel:not(.green){background:var(--ban)!important}
+/* Light themes: plain, main-colour tint, or leaf-colour tint. Nothing else. */
+body[data-theme]:not(.dark) #app#app .card:not(.bg-verse):not(.md131-panel):not(.bg-calendar){background:var(--card)!important;border:1.5px solid color-mix(in srgb,var(--pri) 20%,var(--line))!important;--md-card-heading:color-mix(in srgb,var(--pri) 62%,var(--ink))!important}
+body[data-theme]:not(.dark) #app#app#app .card:is(.home-notes,.bg-coming-up,.bg-pills,.check-in,.bg-list-overview){background:color-mix(in srgb,var(--pri2) 62%,var(--card))!important}
+body[data-theme]:not(.dark) #app#app#app .card:is(.bg-today-tasks,.bg-active-list,.bg-baby-tip,.rt-card){background:color-mix(in srgb,var(--sage2) 80%,var(--card))!important;border-color:color-mix(in srgb,var(--sage) 38%,var(--line))!important;--md-card-heading:color-mix(in srgb,var(--sage) 45%,var(--ink))!important}
+body[data-theme]:not(.dark) #app#app .card:not(.bg-verse):not(.md131-panel):not(.bg-calendar) h2{color:var(--md-card-heading)!important}
+#app .card.bg-active-list>h2{display:none}
+#app>.card,#app>#more-notes>.card{margin:10px 0;padding:14px}
+.check-in .md131-moods{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+#app .check-in .md131-mood{font-size:.76em;font-weight:700;min-height:60px;border-radius:14px!important;padding:7px 4px!important;gap:2px;background:var(--card)}
+#app .check-in .md131-mood.selected,#app .check-in .md131-need.selected{border:2px solid var(--pri);background:var(--pri2)}
+.check-in h3{margin:14px 0 6px;font-size:.95em}.check-in .meta{margin:0}.check-in details{margin-top:10px;font-size:.88em}.check-in details a{color:var(--pri);font-weight:800}
+#app .check-in .md131-need{border-radius:14px!important}
+.cat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cat-tile{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 10px;text-align:left;font-weight:700;font-size:.84em;line-height:1.2;border:1.5px solid color-mix(in srgb,var(--pri) 20%,var(--line));background:var(--card);color:var(--ink)}
+#app .card .cat-tile{border-radius:14px!important;padding:8px 10px!important}
+.cat-tile[aria-expanded=true]{background:var(--pri2);border-color:var(--pri)}
+.cat-items{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 8px}
+.bloom-swatch:nth-child(n+4){display:none}
+#app .xmas-fx-toggle{flex-direction:column;align-items:stretch}#app .xmas-fx-toggle .seg button{min-height:46px;white-space:nowrap}
+body.dark[data-theme] #app#app .card:not(.bg-verse):not(.md131-panel):not(.bg-calendar){background:var(--card)!important}
+.home-tile{padding:10px;column-gap:8px}.home-tile>span{font-size:1.2em}
+/* Quick Add lives in the top bar, so it never covers her notes or prayer */
+header .hd-add{background:var(--pri)!important;color:#fff!important;font-size:1.4rem;font-weight:700;line-height:1}
+body.dark header .hd-add{color:#241a22!important}
+
+/* Done button on every note in the full list */
+#app .note{padding-bottom:50px}
+#app .note .note-done{position:absolute;left:6px;bottom:4px;min-height:44px;border:0;background:none;color:#2f6b4e;font-weight:800;font-size:.86em;padding:0 8px}
+#app .done-notes{margin-top:14px}#app .done-notes summary{min-height:32px;font-weight:700;color:var(--mute);cursor:pointer}
