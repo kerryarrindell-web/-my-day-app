@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
   <link rel="stylesheet" href="my-day-v11.css?v=blossom-v7">
-  <link rel="stylesheet" href="bloom-themes.css?v=bloom-visual-9">
+  <link rel="stylesheet" href="bloom-themes.css?v=bloom-visual-21">
   <link rel="stylesheet" href="bloom-christmas.css?v=xmas-9">
 <meta charset="utf-8">
 <title>My Day</title>
@@ -1038,10 +1038,10 @@ let homeOpen=null,tasksAll=false;
 /* Her notes, used every day: write straight onto Home, four showing, pinned first. */
 function homeNoteAdd(){const el=$('#hn-in'),text=el?el.value.trim():'';if(!text)return toast('Write your note first');S.notes.unshift({id:uid(),text,color:'#fff3a8',pin:true,img:''});el.value='';save();render();const again=$('#hn-in');if(again)again.focus({preventScroll:true})}
 function homeNotes(){
-  const live=S.notes.filter(n=>!n.v11done&&!n.done).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)),done=S.notes.filter(n=>n.v11done);
-  return `<section class="card home-notes"><div class="home-head"><h2>📌 Sticky notes</h2><button class="a-cal" aria-label="All notes" onclick="MyDay11.notes()">All${S.notes.length?` (${S.notes.length})`:''}</button></div><div class="add hn-add"><input id="hn-in" maxlength="2000" aria-label="New sticky note" placeholder="Write a note…" onkeydown="if(event.key==='Enter')homeNoteAdd()" autocomplete="off">${micBtn('hn-in')}<button class="btn" aria-label="Save note" onclick="homeNoteAdd()">Add</button></div>`+
+  const live=S.notes.filter(n=>!noteDone(n)).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
+  return `<section class="card home-notes"><div class="home-head"><h2>📌 Sticky notes</h2><button class="a-cal" aria-label="All notes" onclick="MyDay11.notes()">All${live.length?` (${live.length})`:''}</button></div><div class="add hn-add"><input id="hn-in" maxlength="2000" aria-label="New sticky note" placeholder="Write a note…" onkeydown="if(event.key==='Enter')homeNoteAdd()" autocomplete="off">${micBtn('hn-in')}<button class="btn" aria-label="Save note" onclick="homeNoteAdd()">Add</button></div>`+
   (live.length?`<div class="home-strip">${live.slice(0,4).map(n=>`<article class="home-note" data-md11-note="${n.id}" style="${noteBgStyle(n.color)}"><button type="button" class="hn-text" onclick="noteModal('${n.id}')">${esc(n.text)||'📷 Photo note'}</button><button type="button" class="hn-done" aria-label="Mark done: ${esc(n.text)}" onclick="MyDay11.toggle('${n.id}')">✓</button></article>`).join('')}</div>`:'<p class="meta" style="margin:8px 0 0">No notes yet. Jot down a little reminder 🌸</p>')+
-  `${done.length?`<div class="home-foot"><details><summary>Completed (${done.length})</summary>${done.map(n=>`<div class="row"><span class="txt">${esc(n.text)}</span><button class="a-cal" onclick="MyDay11.toggle('${n.id}')">Restore</button></div>`).join('')}</details></div>`:''}</section>`}
+  '</section>'}
 function homeTile(id){homeOpen=homeOpen===id?null:id;render();showPanel()}
 function homeTiles(pillsDue){
   const td=todayStr(),x=isXmasTheme(),mood=moodFor(td);
@@ -1152,6 +1152,10 @@ function vAppts(){
     <div class="tip">💡 Tap <b>Add to Google Calendar</b>, then <b>Save</b> in the page that opens. Google will then send phone reminders even when this app is closed.</div>
     <div class="acts"><a class="a-cal" href="${esc(safeWebLink(S.settings.cal,'https://calendar.google.com/'))}" target="_blank" rel="noopener">Open my Google Calendar</a></div></div>
   ${past.length?`<button class="chip" onclick="showPast=!showPast;render()">${showPast?'Hide':'Show'} past (${past.length})</button>${showPast?`<div class="card">${past.map(apptCard).join('')}</div>`:''}`:''}`}
+/* A note is finished if ticked here or by an older version of the app. */
+let doneOpen=false;
+function noteDone(n){return !!(n.v11done||n.done)}
+function clearDoneNotes(){snap();S.notes=S.notes.filter(n=>!noteDone(n));doneOpen=false;save();render();toast('Completed notes deleted',true)}
 function vNotes(){
   return `<div class="card"><h2>📌 Sticky notes</h2>
     <textarea id="nn" rows="3" placeholder="Write it down so it's not on your mind…"></textarea>
@@ -1159,8 +1163,10 @@ function vNotes(){
     ${safeNoteImg(pendingImg)?`<img src="${safeNoteImg(pendingImg)}" style="width:100%;max-height:200px;object-fit:cover;border-radius:12px;margin-top:10px" alt="Attached photo"><div class="acts"><button class="a-del" onclick="pendingImg='';render()">Remove photo</button></div>`:''}
     <div class="add">${micBtn('nn')}<label class="mic" style="display:grid;place-items:center;cursor:pointer" aria-label="Add a photo">📷<input type="file" accept="image/*" onchange="pickPhoto(this)" style="display:none"></label><button class="btn" style="flex:1" onclick="addNote()">Stick it</button></div></div>
   ${S.notes.length?`<input id="nq" type="text" placeholder="🔍 Search my notes" value="${esc(noteQ)}" oninput="noteQ=this.value;render()" style="margin-bottom:12px">`:''}
-  ${(()=>{const q=noteQ.trim().toLowerCase();const ns=S.notes.filter(n=>!q||(n.text||'').toLowerCase().includes(q)).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
-    return ns.length?`<div class="notes">${ns.map(n=>`<div class="note" style="${noteBgStyle(n.color)}" onclick="noteModal('${n.id}')">${n.pin?'📌 ':''}${esc(n.text).replace(/\n/g,'<br>')}${noteImgHtml(n.img)}<button class="x" onclick="event.stopPropagation();delNote('${n.id}')" aria-label="Delete note">×</button></div>`).join('')}</div>`:S.notes.length?'<div class="empty">No notes match.</div>':'<div class="empty">No notes yet. Things like “Parked on level 3” or “Ask about jabs”.</div>'})()}`}
+  ${(()=>{const q=noteQ.trim().toLowerCase(),hit=S.notes.filter(n=>!q||(n.text||'').toLowerCase().includes(q));
+    const ns=hit.filter(n=>!noteDone(n)).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)),done=hit.filter(noteDone);
+    return (ns.length?`<div class="notes">${ns.map(n=>`<div class="note" data-md11-note="${n.id}" style="${noteBgStyle(n.color)}" onclick="noteModal('${n.id}')">${n.pin?'📌 ':''}${esc(n.text).replace(/\n/g,'<br>')}${noteImgHtml(n.img)}<button class="x" onclick="event.stopPropagation();delNote('${n.id}')" aria-label="Delete note">×</button><button class="note-done" onclick="event.stopPropagation();MyDay11.toggle('${n.id}')" aria-label="Mark done: ${esc(n.text)}">✓ Done</button></div>`).join('')}</div>`:done.length?'<div class="empty">'+(q?'Only completed notes match.':'All done. Nothing left on your board ✨')+'</div>':S.notes.length?'<div class="empty">No notes match.</div>':'<div class="empty">No notes yet. Things like “Parked on level 3” or “Ask about jabs”.</div>')+
+    (done.length?`<details class="card done-notes" ${doneOpen||q?'open':''} ontoggle="doneOpen=this.open"><summary>✓ Completed notes (${done.length})</summary>${done.map(n=>`<div class="row"><span class="txt">${esc(n.text)||'📷 Photo note'}</span><button class="a-cal" onclick="MyDay11.toggle('${n.id}')">Restore</button></div>`).join('')}${q?'':'<div class="acts"><button class="a-del" onclick="clearDoneNotes()">Delete completed notes</button></div>'}</details>`:'')})()}`}
 /* Me Time: additive, private local-only journal; never removes S.notes. */
 const ME_TEMPLATES={
   rest:['I managed to get some rest','I took a shower and felt refreshed','I ate a proper meal','I drank some water','I listened to my body and slowed down','I asked for help when I needed it'],
@@ -1514,6 +1520,6 @@ let lastDay=todayStr();setInterval(()=>{tick();if(todayStr()!==lastDay){lastDay=
 render();tick();
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 </script> 
-  <script src="my-day-v11.js?v=blossom-v10"></script>
+  <script src="my-day-v11.js?v=blossom-v21"></script>
 </body>
 </html>

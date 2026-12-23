@@ -201,7 +201,7 @@ test('prayer and notes are always open on Home',async({page})=>{
  await page.locator('.home-note .hn-text').first().click();await expect(page.locator('#mnt')).toHaveValue('<b>Pinned</b>');
  await page.evaluate(()=>closeModal());
  await page.locator('.home-note .hn-done').first().click();await expect(page.locator('.home-note')).toHaveCount(1);
- await page.getByText('Completed (1)').click();await page.getByRole('button',{name:'Restore'}).click();
+ await page.locator('#toast').getByText('Undo').click();
  await expect(page.locator('.home-note')).toHaveCount(2);
 });
 
@@ -665,4 +665,25 @@ test('she can write a note straight onto Home, and notes come first in More',asy
  await page.getByRole('button',{name:'All notes',exact:true}).click();
  const y=q=>page.locator(q).evaluate(e=>e.getBoundingClientRect().top);
  expect(await y('#more-notes')).toBeLessThan(await y('.rt-card'));await expect(page.locator('#more-notes')).toContainText('One');
+});
+
+for(const motion of ['reduce','no-preference'])test(`a note marked done leaves both Home and the notes list (${motion})`,async({page})=>{
+ await page.setViewportSize({width:390,height:844});await seeded(page,'blossom');
+ await page.addInitScript(()=>{const d=new Date();localStorage.setItem('myday-opening-day',d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate())});
+ await page.emulateMedia({reducedMotion:motion});await page.goto(URL017);
+ await page.evaluate(()=>{S.notes=[{id:'a',text:'Ring the clinic',color:'#fff3a8',pin:true,img:''},{id:'b',text:'Buy wipes',color:'#ffd1dc',pin:false,img:''},{id:'c',text:'Old finished',color:'#ffd1dc',pin:false,img:'',done:true}];tab='today';render();save()});
+ await expect(page.locator('.home-note')).toHaveCount(2);
+ await page.getByRole('button',{name:'Mark done: Ring the clinic'}).click();
+ await expect(page.locator('.home-note')).toHaveCount(1);
+ await page.evaluate(()=>{tab='more';render()});
+ await expect(page.locator('.notes .note')).toHaveCount(1);await expect(page.locator('.notes')).not.toContainText('Ring the clinic');
+ await page.locator('.notes').getByRole('button',{name:'Mark done: Buy wipes'}).click();
+ await expect(page.locator('.notes .note')).toHaveCount(0);
+ await page.reload();await page.evaluate(()=>{tab='more';render()});
+ await expect(page.locator('.notes .note')).toHaveCount(0);await expect(page.locator('.done-notes summary')).toContainText('(3)');
+ await page.locator('.done-notes summary').click();
+ await page.locator('.done-notes .row',{hasText:'Old finished'}).getByText('Restore').click();
+ await expect(page.locator('.notes .note')).toHaveCount(1);
+ await page.getByText('Delete completed notes').click();expect(await page.evaluate(()=>S.notes.map(n=>n.id))).toEqual(['c']);
+ await page.locator('#toast').getByText('Undo').click();expect(await page.evaluate(()=>S.notes.length)).toBe(3);
 });

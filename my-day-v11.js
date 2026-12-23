@@ -41,15 +41,15 @@ window.MyDay11={
  newNote(){openModal('<h2>📌 New sticky note</h2><textarea id="md11-note-text" rows="5" placeholder="Write a reminder…"></textarea><div class="mbtns"><button class="btn" onclick="MyDay11.saveNote()">Stick to Today</button><button class="btn alt" onclick="closeModal()">Cancel</button></div>')},
  saveNote(){const t=document.getElementById('md11-note-text')?.value.trim();if(!t)return;S.notes.unshift({id:uid(),text:t,color:noteColor,pin:true,img:'',v11done:false});save();closeModal();render();toast('Note pinned ✨')},
  toggle(id){const n=S.notes.find(n=>n.id===id);if(!n)return;
- const completing=!n.v11done;
+ const completing=!(n.v11done||n.done);snap();
  // Persist immediately, before any animation; repeated taps cannot lose the update.
- n.v11done=completing;
+ n.v11done=completing;n.done=false;
  if(!completing)n.pin=true;
  save();
  const tile=completing?Array.from(document.querySelectorAll('[data-md11-note]')).find(el=>el.dataset.md11Note===String(id)):null;
  const animated=tile&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
- if(animated){tile.classList.add('md11-completing');tile.querySelectorAll('button').forEach(b=>b.disabled=true);setTimeout(()=>{render();toast('✨ Note completed')},380)}
- else{render();toast(completing?'Note completed':'Note restored')}
+ if(animated){tile.classList.add('md11-completing');tile.querySelectorAll('button').forEach(b=>b.disabled=true);setTimeout(()=>{render();toast('✨ Note done',true)},380)}
+ else{render();toast(completing?'✨ Note done':'Note restored',true)}
  },
  priority(id){const task=S.tasks.find(t=>t.id===id);if(!task)return;const ids=priorityIds().filter(x=>x!==id);if(!priorityIds().includes(id)&&ids.length<3)ids.push(id);S.settings.v11PriorityIds=ids;save();render()},
  edit(id){noteModal(id)},notes(){tab='more';render();const el=document.getElementById('more-notes');if(el)el.scrollIntoView()},shopping(){tab='lists';curList='groc';render()},

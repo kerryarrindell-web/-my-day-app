@@ -577,3 +577,8 @@ body.dark[data-theme] #app#app .card:not(.bg-verse):not(.md131-panel):not(.bg-ca
 /* Quick Add lives in the top bar, so it never covers her notes or prayer */
 header .hd-add{background:var(--pri)!important;color:#fff!important;font-size:1.4rem;font-weight:700;line-height:1}
 body.dark header .hd-add{color:#241a22!important}
+
+/* Done button on every note in the full list */
+#app .note{padding-bottom:50px}
+#app .note .note-done{position:absolute;left:6px;bottom:4px;min-height:44px;border:0;background:none;color:#2f6b4e;font-weight:800;font-size:.86em;padding:0 8px}
+#app .done-notes{margin-top:14px}#app .done-notes summary{min-height:32px;font-weight:700;color:var(--mute);cursor:pointer}
