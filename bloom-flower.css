@@ -211,3 +211,18 @@ body.dark .di{stroke:var(--t3)}body.dark .di .w{fill:color-mix(in srgb,var(--t1)
 .ap>.acts{grid-column:1/-1;margin:0}.legend{justify-content:space-between;gap:8px;font-size:.86rem}.legend span{gap:6px}.legend .med{width:24px;height:24px}
 body.dark .cat-items{background:var(--g)}body.dark .items .row:not(.done),body.dark .aisles .cat-tile[aria-expanded=false]{background:var(--t1)}
 .aisles .cat-tile{font-size:min(.9rem,15.5px)}
+
+/* ---------- Midnight Christmas: lights and snow ---------- */
+.lights{position:absolute;left:0;right:0;top:env(safe-area-inset-top);height:46px;z-index:5;padding:0;overflow:visible;transform-origin:50% 0}#lights{width:100%;display:block}.lights .wire{position:absolute;left:0;top:0}
+.lights b{position:absolute;width:14px;height:21px;margin:-2px 0 0 -7px;transform:rotate(var(--r));transform-origin:50% 0}.lights b svg{width:100%;height:100%;opacity:.95}.lights b i{position:absolute;inset:-15px -19px -17px;border-radius:50%;background:radial-gradient(circle,currentColor 0,transparent 66%);opacity:.55}
+body.lit .lights b i{animation:gleam 2.6s ease-in-out infinite alternate;animation-delay:var(--d)}body.lit .lights b svg{animation:dim 2.6s ease-in-out infinite alternate;animation-delay:var(--d)}@keyframes gleam{0%,20%{opacity:.08}75%,100%{opacity:.8}}@keyframes dim{0%,20%{opacity:.5}75%,100%{opacity:1}}
+body[data-theme=xmas-midnight] .hero{padding-top:calc(58px + env(safe-area-inset-top))}body[data-theme=xmas-midnight] .big{top:34px}body[data-theme=xmas-midnight] .top{padding-top:calc(56px + env(safe-area-inset-top))}body[data-theme=xmas-midnight] header{top:calc(50px + env(safe-area-inset-top))}
+.pray .lights{position:absolute;top:0;left:0}.pray:has(.lights){padding-top:62px}
+body[data-theme=xmas-midnight] #xa-snow{display:none}
+.frost{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}.frost.near{z-index:4;opacity:.85}.frost.far{opacity:.6}.frost b{position:absolute;left:0;top:0;animation:flake linear infinite;will-change:transform}.frost s,.frost u{display:block;width:100%;height:100%}.frost s{border-radius:50%;background:#fff}.frost u{animation:spin linear infinite;text-decoration:none}@keyframes flake{from{transform:translate3d(var(--x),-6vh,0)}35%{transform:translate3d(calc(var(--x) + var(--w)),30vh,0)}70%{transform:translate3d(calc(var(--x) - var(--w)*.5),68vh,0)}to{transform:translate3d(calc(var(--x) + var(--w)*.7),106vh,0)}}
+.cap{position:absolute!important;inset:0;width:auto!important;height:auto!important;z-index:2;pointer-events:none;margin:0!important;background:none!important;transform:none;opacity:1}.cap svg{position:absolute;inset:0;width:100%!important;height:100%!important;overflow:visible;margin:0!important;opacity:1!important;scale:1!important;animation:none!important;transform:none!important}.cap .hi{fill:#f7fbff}.cap .lo{fill:#a9c4d6}
+.cap.loose{position:fixed!important;inset:auto;z-index:40}.puff{position:fixed;left:0;top:0;z-index:41;border-radius:50%;background:#fff;pointer-events:none}
+#drift{position:fixed;left:0;right:0;bottom:0;height:1px;z-index:19;pointer-events:none}
+body[data-theme=xmas-midnight] :is(.items .row,.ap,.line,.meal,.add,.btn.wide,.home-panel,.mood,.gear){position:relative}
+.xmas-fx-paused .frost *,.xmas-fx-paused .lights *{animation-play-state:paused!important}
+.lights{overflow-x:clip}

@@ -19,6 +19,7 @@ const tidy=h=>h.replace(new RegExp('(<(?:h2|h3|button|summary|label|a|div class=
 
 /* ---------- drawing the page: only what changed is touched, so flowers and notes can move smoothly ---------- */
 const kid=e=>e.nodeType===1?(e.dataset&&(e.dataset.k||e.dataset.sw||e.dataset.md11Note)||e.id||''):'';
+const isCap=c=>c.nodeType===1&&c.classList.contains('cap'),past=n=>{while(n&&isCap(n))n=n.nextSibling;return n};
 function morph(a,b){
   if(a.nodeType!==1){if(a.data!==b.data)a.data=b.data;return}
   if(a.dataset&&a.dataset.own!==undefined||a.isEqualNode(b))return;
@@ -27,14 +28,14 @@ function morph(a,b){
   for(const t of [...a.attributes])if(!b.hasAttribute(t.name)&&!(t.name==='open'&&a.tagName==='DETAILS')){a.removeAttribute(t.name);if(t.name==='value')a.value='';if(t.name==='checked')a.checked=false}
   if(a.tagName==='TEXTAREA'){if(a.defaultValue!==b.defaultValue){a.defaultValue=b.defaultValue;a.value=b.defaultValue}return}
   const old=new Map();for(const c of a.childNodes){const k=kid(c);if(k)old.set(k,c)}
-  let cur=a.firstChild;
+  let cur=past(a.firstChild);
   for(const n of [...b.childNodes]){const k=kid(n);let m=null;
     if(k){m=old.get(k)||null;if(m&&m.nodeName!==n.nodeName)m=null}
-    else{m=cur;while(m&&(kid(m)||m.nodeName!==n.nodeName))m=m.nextSibling}
+    else{m=cur;while(m&&(kid(m)||m.nodeName!==n.nodeName))m=past(m.nextSibling)}
     if(!m){a.insertBefore(n,cur);continue}
-    if(m===cur)cur=cur.nextSibling;else a.insertBefore(m,cur);
+    if(m===cur)cur=past(cur.nextSibling);else a.insertBefore(m,cur);
     morph(m,n)}
-  while(cur){const x=cur.nextSibling;cur.remove();cur=x}
+  while(cur){const x=past(cur.nextSibling);cur.remove();cur=x}
 }
 const movers=()=>[...document.querySelectorAll('[data-flip]>*')].filter(kid);
 let arrive=null,shown='',launch=reduceMotion?1:0;const places={};
@@ -57,7 +58,7 @@ render=function(){
     const first=!shown;
     shown=id;const on=app.querySelector('.seg2 [aria-pressed=true]');if(on)on.parentNode.scrollLeft=on.offsetLeft-on.parentNode.offsetLeft-60;arrive=()=>enter(app.firstElementChild,from,first)}
   if(act&&document.activeElement===document.body){const e=document.getElementById(act);if(e&&app.contains(e))e.focus({preventScroll:true})}
-  document.body.classList.toggle('still',S.settings.motion==='gentle');lastAdd=null;syncMenus();nav();air();if(tab==='today')stem();if(arrive){const f=arrive;arrive=null;f()}
+  document.body.classList.toggle('still',S.settings.motion==='gentle');lastAdd=null;syncMenus();nav();air();BloomSnow.sync();if(tab==='today')stem();if(arrive){const f=arrive;arrive=null;f()}
   const meta=document.querySelector('meta[name=theme-color]');if(meta)meta.content=getComputedStyle(document.body).getPropertyValue('--g').trim();
 };
 function nav(){const at=tab==='notes'?'today':tab,b=(t,n)=>`<button class="t${at===t?' on':''}" ${at===t?'aria-current="page"':''} onclick="flGo('${t}')" style="--h:${I.hue(t)}"><span class="ni" aria-hidden="true">${I.pic({today:'flower',lists:'basket',appts:'cal',me:'heart'}[t],t==='appts'?I.day():'')}${t==='lists'&&toGet?`<b>${toGet}</b>`:''}</span>${n}</button>`,toGet=((S.lists.find(l=>l.id==='groc')||{items:[]}).items.filter(i=>!i.done).length);
@@ -157,7 +158,7 @@ vToday=function(){
     <details id="ndet"><summary>Day, time or repeat</summary><p class="meta">Or just type it: “Bins tomorrow”, “Vitamins every day”, “Nursery on Friday at 9am”</p><div class="grid2"><div><label for="ntd">Day</label><input type="date" id="ntd" value="${td}"></div><div><label for="ntt">Time</label><input type="time" lang="en-GB" step="60" id="ntt"></div></div><label for="ntr">Repeat</label>${pillMenus(`<select id="ntr">${Object.keys(REP).map(k=>`<option value="${k}">${REP[k]}</option>`).join('')}</select>`)}</details>
     ${all.some(t=>!t.rep&&t.done)?'<button class="a-del" onclick="clearDoneTasks()">Clear ticked</button>':''}</div></div>
   ${due?`<section class="band" data-k="pills"><h2 class="ih">${I.sec('pills')}Still to take</h2>${vPills()}</section>`:''}
-  <section class="pray bloom-home-faith" aria-label="Today's prayer and Bible verse">${svg(blossom(1,false),'-80 -90 160 180').replace('<svg','<svg class="sprig"')}<h2 class="ih">${I.sec('prayer')}Today’s prayer</h2><p>${esc(p[1])}</p><blockquote>${esc(v[1])}<cite>${esc(v[0])}, KJV</cite></blockquote></section>
+  <section class="pray bloom-home-faith" aria-label="Today's prayer and Bible verse">${BloomSnow.on()?`<div class="lights" data-own aria-hidden="true">${BloomSnow.string(BloomSnow.wide())}</div>`:''}${svg(blossom(1,false),'-80 -90 160 180').replace('<svg','<svg class="sprig"')}<h2 class="ih">${I.sec('prayer')}Today’s prayer</h2><p>${esc(p[1])}</p><blockquote>${esc(v[1])}<cite>${esc(v[0])}, KJV</cite></blockquote></section>
   <section class="sec home-notes"><div class="hd"><h2 class="ih">${I.sec('notes')}Notes</h2><button class="lnk" aria-label="All notes" onclick="MyDay11.notes()">${live.length>4?`See all ${live.length}`:'See all'}</button></div>
     <div class="add"><input id="hn-in" maxlength="2000" aria-label="New note" placeholder="Write a note" onkeydown="if(event.key==='Enter')homeNoteAdd()" autocomplete="off" enterkeyhint="done">${micBtn('hn-in')}<button class="btn" aria-label="Save note" onclick="homeNoteAdd()">Save</button></div>
     ${live.length?`<div class="board" data-flip>${live.slice(0,4).map(n=>vNote(n,true)).join('')}</div>`:'<p class="empty">Nothing to remember right now.</p>'}</section>
@@ -258,7 +259,7 @@ window.flBreathe=(mins,from)=>{const c=document.createElement('div');c.id='calm'
 /* ---------- looks and settings ---------- */
 const FL={blossom:['#f9dde5','#f194b3','#c93a6b'],lavender:['#e6dff6','#b79ce6','#7a52c0'],sage:['#dbe9dc','#f6c3d2','#d5668a'],peach:['#fde0c8','#f7a27c','#d85a34'],midnight:['#2a1230','#e88bab','#a53a66'],'xmas-rose':['#f8dce0','#d9657d','#97213f'],'xmas-enchanted':['#dde9d9','#da5561','#9d2031'],'xmas-midnight':['#123b2c','#dc5464','#9c1f36']};
 vMore=function(){const cur=bloomThemeId(),card=t=>`<button type="button" class="bloom-theme-card" aria-pressed="${t.id===cur}" onclick="setBloomTheme('${t.id}')"><span style="background:${FL[t.id][0]};--p2:${FL[t.id][1]};--p3:${FL[t.id][2]}">${svg(blossom(1,false))}</span>${esc(t.label)}</button>`,T=Object.values(BLOOM_THEMES);
-  return top('Make it yours','Your choice is saved on this phone.',0,'more')+`<section class="pad"><div class="looks">${T.map(card).join('')}</div>${isXmasTheme()?`<div class="seg xmas-fx-toggle" role="group" aria-label="Falling snow"><button type="button" class="${xmasFxOn()?'on':''}" onclick="setXmasFx(true)">Falling snow</button><button type="button" class="${xmasFxOn()?'':'on'}" onclick="setXmasFx(false)">Calm</button></div>`:''}<h2 style="margin-top:1.8rem">Movement</h2><div class="seg" role="group" aria-label="Movement"><button type="button" class="${S.settings.motion!=='gentle'?'on':''}" onclick="flMotion('')">Lively</button><button type="button" class="${S.settings.motion==='gentle'?'on':''}" onclick="flMotion('gentle')">Gentle</button></div>${reduceMotion?'<p class="meta" style="margin-top:.6rem">Your phone has animations turned off, so My Day keeps still. Battery saver can do this too.</p>':''}</section>
+  return top('Make it yours','Your choice is saved on this phone.',0,'more')+`<section class="pad"><div class="looks">${T.map(card).join('')}</div>${isXmasTheme()?`<div class="seg xmas-fx-toggle" role="group" aria-label="Falling snow"><button type="button" class="${xmasFxOn()?'on':''}" onclick="setXmasFx(true)">Falling snow</button><button type="button" class="${xmasFxOn()?'':'on'}" onclick="setXmasFx(false)">Calm</button></div>${BloomSnow.on()&&BloomSnow.asks()&&xmasFxOn()?'<button class="lnk" style="margin-top:.7rem" onclick="BloomSnow.allow()">Let shaking clear the snow</button>':''}`:''}<h2 style="margin-top:1.8rem">Movement</h2><div class="seg" role="group" aria-label="Movement"><button type="button" class="${S.settings.motion!=='gentle'?'on':''}" onclick="flMotion('')">Lively</button><button type="button" class="${S.settings.motion==='gentle'?'on':''}" onclick="flMotion('gentle')">Gentle</button></div>${reduceMotion?'<p class="meta" style="margin-top:.6rem">Your phone has animations turned off, so My Day keeps still. Battery saver can do this too.</p>':''}</section>
   <section class="sec">${lines([['settings','Settings','Name, size, backup',null,'openSettings()'],['allnotes','All notes','',null,'MyDay11.notes()'],['routines','Routines','',null,"tab='lists';curList='routines';render();scrollTo(0,0)"]],null,'')}</section>`};
 
 /* ---------- add anything ---------- */
